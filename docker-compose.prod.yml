@@ -1,0 +1,14 @@
+# Production overrides (used on the EC2 server together with docker-compose.yml):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Secrets come from a .env file next to this one (never committed).
+services:
+  db:
+    ports: !reset [] # do not expose MariaDB to the internet
+  api:
+    environment:
+      CORS_ORIGINS: https://${APP_DOMAIN}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      COOKIE_SECURE: 'true'
+  web:
+    ports: !override
+      - '127.0.0.1:8080:80' # only reachable through the host Nginx (HTTPS)
