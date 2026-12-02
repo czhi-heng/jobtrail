@@ -42,11 +42,15 @@ and resolves overlaps longest-match-first (`Tailwind CSS` is not double-counted 
 
 ## Features
 
-- 🗂️ **Kanban pipeline** — Wishlist → Applied → Assessment → Interview → Offer / Rejected, drag-and-drop with optimistic UI
+- 🗂️ **Kanban pipeline** — Wishlist → Applied → Assessment → Interview → Offer / Rejected, drag-and-drop with optimistic UI,
+  plus a keyboard-friendly "Move to…" menu on every card
+- 📅 **Interview timeline** per application, and a **prep checklist** that can be filled from your skill gaps
+- 📊 **Dashboard** — applications per week, a stage funnel, response rate, median days to a first round, upcoming rounds
 - 🔍 Search, filtering and pagination
 - 🧠 **Live skill detection** while pasting a JD, skill match per job, Skill Radar with gap scores
-- 🔐 JWT auth with **rotating refresh tokens** in httpOnly cookies, silent session restore
-- 📱 Fully responsive (Tailwind CSS), accessible labels and focus states
+- 🔐 JWT auth with **rotating refresh tokens** in httpOnly cookies, silent session restore, **Sign in with GitHub**
+- 📱 Fully responsive (Tailwind CSS), dark mode, accessible labels and focus states
+- 🛡️ Per-user write limits, request ids in every log line and error, cached skill dictionary (ETag)
 - 📖 OpenAPI 3.1 spec + Swagger UI
 
 ## Tech stack
@@ -129,6 +133,13 @@ CI runs the same journey against `docker compose up` on every push.
 | POST | `/api/v1/skills/extract` | Preview skills in a JD |
 | GET / PUT | `/api/v1/me/skills` | My skill ratings |
 | GET | `/api/v1/insights/skills` | Skill Radar (demand × confidence) |
+| GET / POST | `/api/v1/applications/:id/rounds` | Interview rounds of one application |
+| PATCH / DELETE | `/api/v1/rounds/:roundId` | Update / delete a round |
+| GET / POST | `/api/v1/applications/:id/prep-items` | Prep checklist / add an item |
+| POST | `/api/v1/applications/:id/prep-items/from-gaps` | Add a "revise X" item for each skill gap |
+| PATCH / DELETE | `/api/v1/prep-items/:itemId` · POST `…/toggle` | Edit, delete, tick off |
+| GET | `/api/v1/insights/pipeline` · `/insights/upcoming` | Dashboard numbers and the rounds coming up |
+| GET | `/api/v1/auth/providers` · `/auth/github` | Which sign-in options are on · GitHub OAuth |
 
 ## What I learned
 
@@ -141,8 +152,10 @@ _I'm writing this as I build. Topics so far:_
 
 ## Roadmap
 
-Interview-round timeline, prep checklists generated from skill gaps, a pipeline dashboard,
-GitHub OAuth2, Playwright E2E tests. Full plan in [TASKS.md](TASKS.md).
+Next: deploying to EC2 with HTTPS, nightly demo resets and backups (scripts are in [`ops/`](ops)),
+Lighthouse checks on the live site. Ideas after that: an optional LLM-based skill extractor
+compared against the dictionary, email reminders before rounds, CSV import/export. Full plan in
+[TASKS.md](TASKS.md).
 
 ## License
 
