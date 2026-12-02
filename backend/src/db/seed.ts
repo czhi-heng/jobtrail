@@ -140,7 +140,6 @@ async function seed() {
       await roundsService.create(user.id, created.id, createRoundSchema.parse(round));
     }
     for (const text of prep) await prepService.create(user.id, created.id, { text });
-    if (rounds.length > 0) await prepService.createFromGaps(user.id, created.id);
   }
 
   console.log(`✔ seeded demo user ${DEMO.email} / ${DEMO.password} with ${applications.length} applications`);

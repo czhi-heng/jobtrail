@@ -21,6 +21,7 @@ type Editing = null | 'new' | number;
   selector: 'app-interview-timeline',
   imports: [ReactiveFormsModule, DatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
     <section class="card p-5" aria-labelledby="timeline-heading">
       <div class="mb-4 flex items-center gap-3">

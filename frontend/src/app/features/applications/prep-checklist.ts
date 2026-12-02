@@ -16,6 +16,7 @@ import { PrepItem } from '../../core/models';
   selector: 'app-prep-checklist',
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
     <section class="card p-5" aria-labelledby="prep-heading">
       <div class="mb-3 flex items-baseline gap-3">

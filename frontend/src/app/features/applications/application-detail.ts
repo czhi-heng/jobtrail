@@ -114,8 +114,6 @@ import { GAP_META, STATUS_META } from '../../shared/status';
             }
           </section>
 
-          <app-prep-checklist [applicationId]="a.id" />
-
           @if (suggestion(); as next) {
             <div
               class="flex flex-wrap items-center gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm"
@@ -135,6 +133,8 @@ import { GAP_META, STATUS_META } from '../../shared/status';
           }
 
           <app-interview-timeline [applicationId]="a.id" (roundAdded)="onRoundAdded($event)" />
+
+          <app-prep-checklist [applicationId]="a.id" />
         </div>
 
         <aside class="space-y-6">
