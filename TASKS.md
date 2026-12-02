@@ -29,7 +29,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 2 — Interview rounds (the timeline of each application)
 
-- [ ] **2.1 Migration `003_interview_rounds.sql`.** Table `interview_rounds` (id, application_id FK cascade,
+- [x] **2.1 Migration `003_interview_rounds.sql`.** Table `interview_rounds` (id, application_id FK cascade,
       round_type ENUM('recruiter_call','online_assessment','technical','live_coding','system_design','behavioural','final','other'),
       title, scheduled_at DATETIME NULL, duration_min, outcome ENUM('pending','passed','failed','cancelled') default 'pending',
       notes TEXT, created_at, updated_at). Index `(application_id, scheduled_at)`.

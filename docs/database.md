@@ -13,6 +13,7 @@ erDiagram
   applications ||--o{ application_skills : requires
   skills ||--o{ application_skills : "detected in"
   skills ||--o{ user_skills : "rated as"
+  applications ||--o{ interview_rounds : "has rounds"
 
   users {
     int id PK
@@ -53,6 +54,14 @@ erDiagram
     int skill_id PK,FK
     tinyint rating "CHECK 1..5"
   }
+  interview_rounds {
+    int id PK
+    int application_id FK
+    enum round_type
+    varchar title
+    datetime scheduled_at "UTC, nullable"
+    enum outcome "pending/passed/failed/cancelled"
+  }
 ```
 
 Migrations live in `backend/src/db/migrations/` and are applied in filename order by
@@ -67,6 +76,7 @@ Migrations live in `backend/src/db/migrations/` and are applied in filename orde
 | `application_skills (skill_id)` | Insights aggregation joins from the skill side |
 | `user_skills` PK `(user_id, skill_id)` | Upsert of ratings and the LEFT JOIN in gap/insight queries |
 | `refresh_tokens (token_hash)` unique | O(1) token lookup on refresh |
+| `interview_rounds (application_id, scheduled_at)` | The timeline on the detail page: one application's rounds in date order, read straight from the index without a filesort |
 
 ## Interesting queries
 
