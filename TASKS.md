@@ -90,7 +90,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 8 — Performance & polish
 
-- [ ] **8.1** Run `EXPLAIN` on the board, insights and pipeline queries; record results + any index changes in `docs/database.md`.
+- [x] **8.1** Run `EXPLAIN` on the board, insights and pipeline queries; record results + any index changes in `docs/database.md`.
 - [ ] **8.2** Lighthouse on the deployed app (target ≥ 90 performance & accessibility); fix findings; note scores in README.
 - [ ] **8.3** Per-user rate limit on write endpoints; `ETag`/`Cache-Control` on `GET /skills` (static dictionary).
 - [ ] **8.4** Dark mode (Tailwind `dark:` + toggle stored in localStorage) and an a11y pass (keyboard drag alternative:

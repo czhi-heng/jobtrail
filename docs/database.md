@@ -194,4 +194,52 @@ FROM (SELECT DATEDIFF(MIN(r.scheduled_at), a.applied_at) AS days
 
 ## EXPLAIN log
 
-_(Phase 8.1 — paste `EXPLAIN` output for the board, insights and pipeline queries here, with notes.)_
+Measured with `npm run db:explain` (MariaDB 11.8). The script loads **300 users × 40 applications
+(12,005 rows)** with ~5 skills each, two interview rounds for every application past "applied" and a
+third of the dictionary rated, using MariaDB's sequence engine (`seq_1_to_N`). It then runs the real
+repository functions, captures the SQL they send, prints `EXPLAIN` for each statement and deletes the
+synthetic users again. EXPLAIN on the five seeded rows would be meaningless.
+
+The thing to look for: every plan starts from one user's ~40 applications through an index, never
+from a scan of all 12,005.
+
+### Board: list applications (`ORDER BY status, position, id LIMIT 200`)
+
+| table | type | key                       | rows | Extra       |
+| ----- | ---- | ------------------------- | ---- | ----------- |
+| a     | ref  | `idx_app_user_status_pos` | 40   | Using where |
+| s     | ref  | `PRIMARY`                 | 5    |             |
+
+No filesort: `(user_id, status, position)` already returns the rows in board order. The
+`skill_count` subquery is a dependent subquery, but each run is a 5-row lookup on the
+`application_skills` primary key, so 40 of them are cheap. The `COUNT(*)` for paging is
+`Using index` (it never touches the table rows).
+
+### Skill Radar
+
+| table | type   | key                       | rows | Extra                                                     |
+| ----- | ------ | ------------------------- | ---- | --------------------------------------------------------- |
+| a     | ref    | `idx_app_user_status_pos` | 40   | Using where; Using index; Using temporary; Using filesort |
+| aps   | ref    | `PRIMARY`                 | 5    |                                                           |
+| s     | eq_ref | `PRIMARY`                 | 1    |                                                           |
+| us    | eq_ref | `PRIMARY`                 | 1    |                                                           |
+
+The temporary table and filesort are for `GROUP BY skill … ORDER BY demand DESC`, over at most
+~200 joined rows, which is unavoidable for "sort by an aggregate" and cheap at this size. The
+`status <> 'rejected'` filter is answered from the index alone. The "how many applications have
+skills" count uses a semi-join (`FirstMatch(a)`), stopping at the first skill per application.
+
+### Dashboard
+
+| Query                    | Driving access                                            | Notes                                                                                              |
+| ------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| By status                | `idx_app_user_status_pos`, ref, Using index               | Covering index, no table reads                                                                     |
+| Applications per week    | `idx_app_user_applied`, ref, Using index                  | The recursive CTE makes 12 week rows; each joins by date range on the index                        |
+| Funnel                   | `idx_app_user_status_pos`, then `LATERAL DERIVED` `ir`    | MariaDB's split-materialization computes the per-application round flags only for this user's rows |
+| Median days to 1st round | `idx_app_user_applied`, **range**, Using index            | `applied_at IS NOT NULL` becomes a range on the second index column                                |
+| Upcoming rounds          | `idx_app_user_status_pos`, then `idx_round_app_scheduled` | `Using index condition`: the date window is checked inside the index before reading rounds         |
+
+**Index changes: none needed.** `idx_app_user_applied` (migration 005) is used by both the weekly
+and median queries. One thing I considered and rejected: an index on `interview_rounds (scheduled_at)`
+for the upcoming list. It would only help if the query started from rounds across _all_ users, but
+it is scoped by user first, so starting from the user's ~40 applications is already the better plan.
