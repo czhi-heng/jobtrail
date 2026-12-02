@@ -70,3 +70,16 @@ instances it would need a shared store (Redis) to keep one budget per user. The 
 one user, so all visitors share its budget; `WRITE_RATE_LIMIT_PER_MIN` can raise it if that ever bites.
 The skill dictionary is the opposite case: it is the same for everyone and fixed between deploys, so
 it is read once per process and served with a strong `ETag` and `max-age=3600`.
+
+## ADR-012: Dark mode by remapping the palette, and a menu as the drag alternative
+Templates already use colours by role (slate-50 page, white surface, slate-500 muted text, x-100 with
+x-800 for chips). So dark mode redefines those Tailwind colour variables under `.dark` instead of
+adding `dark:` to every element. Slate is inverted, white becomes the surface, light tints become deep
+tints and their text becomes light. New screens get dark mode for free as long as they follow the same
+roles. The few places where one step plays two roles (brand-600 is both a button fill and link text) use
+explicit `dark:` variants, and white text on solid fills uses its own `on-brand` token. The choice is
+saved in localStorage, otherwise the OS setting wins, and a tiny inline script in `index.html` applies
+it before Angular boots so there's no white flash.
+Drag and drop is mouse-first, so every board card also has a "Move to…" button built on CDK Menu. It
+gives correct menu roles, arrow keys and Escape for free. After a move it announces the result through a
+live region and puts focus back on the card's button in its new column.

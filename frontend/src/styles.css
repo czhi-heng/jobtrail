@@ -1,11 +1,20 @@
 @import 'tailwindcss';
+/* Positioning for CDK overlays (the board's "Move to…" menu). */
+@import '@angular/cdk/overlay-prebuilt.css';
+
+/* Dark mode follows a .dark class on <html> (set by ThemeService), not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-brand-50: #eef6ff;
   --color-brand-100: #d9eaff;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
   --color-brand-500: #3b82f6;
   --color-brand-600: #2563eb;
   --color-brand-700: #1d4ed8;
+  /* Text on solid brand/danger fills. Stays white in both themes, unlike --color-white (a surface). */
+  --color-on-brand: #fff;
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -21,13 +30,13 @@
       focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-brand-600 text-white hover:bg-brand-700;
+    @apply bg-brand-600 text-on-brand hover:bg-brand-700 dark:hover:bg-brand-500;
   }
   .btn-secondary {
     @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
   }
   .btn-danger {
-    @apply bg-rose-600 text-white hover:bg-rose-700;
+    @apply bg-rose-600 text-on-brand hover:bg-rose-700 dark:hover:bg-rose-500;
   }
   .btn-ghost {
     @apply px-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900;
@@ -46,7 +55,7 @@
       placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none;
   }
   .field-error {
-    @apply mt-1 text-xs text-rose-600;
+    @apply mt-1 text-xs text-rose-600 dark:text-rose-400;
   }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
@@ -56,4 +65,46 @@
 html,
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/*
+ * Dark theme by remapping the palette instead of adding dark: to every template.
+ * Templates use colors by role: slate-50 page, white surface, slate-200 border, slate-500 muted text,
+ * slate-900 text, x-100 + x-800 tinted chips. Under .dark each step gets the value that plays the same
+ * role on a dark page: slate is inverted, white becomes the surface, tints become deep tints and
+ * their text becomes light. Solid fills (x-500/600) keep their color. The few places that use one step
+ * for two roles (brand-600 as a fill and as link text) have an explicit dark: variant.
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-white: oklch(20.8% 0.042 265.755); /* surface = slate-900 */
+  --color-slate-50: oklch(15.5% 0.04 265); /* page */
+  --color-slate-100: oklch(26% 0.04 262);
+  --color-slate-200: oklch(31% 0.04 260); /* borders */
+  --color-slate-300: oklch(39% 0.042 258);
+  --color-slate-400: oklch(62% 0.04 257);
+  --color-slate-500: oklch(72% 0.035 257); /* muted text */
+  --color-slate-600: oklch(80% 0.025 255);
+  --color-slate-700: oklch(87% 0.02 253);
+  --color-slate-800: oklch(92.9% 0.013 255.508);
+  --color-slate-900: oklch(96.8% 0.007 247.896); /* text */
+
+  --color-brand-50: oklch(27% 0.08 264);
+  --color-brand-100: oklch(33% 0.11 264);
+  --color-brand-700: var(--color-brand-300);
+
+  --color-rose-50: oklch(25% 0.07 12);
+  --color-rose-100: oklch(30% 0.09 12);
+  --color-rose-700: oklch(81% 0.117 11.638);
+  --color-emerald-50: oklch(25% 0.045 170);
+  --color-emerald-100: oklch(30% 0.06 168);
+  --color-emerald-800: oklch(84.5% 0.143 164.978);
+  --color-amber-50: oklch(26% 0.05 60);
+  --color-amber-100: oklch(31% 0.065 55);
+  --color-amber-800: oklch(87.9% 0.169 91.605);
+  --color-sky-100: oklch(31% 0.06 240);
+  --color-sky-800: oklch(85% 0.09 230);
+  --color-violet-100: oklch(31% 0.1 292);
+  --color-violet-800: oklch(84% 0.09 293);
 }

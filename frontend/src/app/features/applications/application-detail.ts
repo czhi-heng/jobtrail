@@ -69,7 +69,7 @@ import { GAP_META, STATUS_META } from '../../shared/status';
                 No skills detected yet.
                 <a
                   [routerLink]="['/applications', a.id, 'edit']"
-                  class="text-brand-600 hover:underline"
+                  class="text-brand-600 hover:underline dark:text-brand-400"
                   >Paste the job description</a
                 >
                 to see how you match.

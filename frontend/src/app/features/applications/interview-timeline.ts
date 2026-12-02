@@ -94,7 +94,7 @@ type Editing = null | 'new' | number;
                   </button>
                   <button
                     type="button"
-                    class="btn-ghost py-1 text-xs text-rose-600 hover:text-rose-700"
+                    class="btn-ghost py-1 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400"
                     [attr.aria-label]="'Delete ' + r.title"
                     (click)="remove(r)"
                     [disabled]="editing() !== null"

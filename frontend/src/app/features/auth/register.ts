@@ -58,7 +58,11 @@ import { OauthButtons } from './oauth-buttons';
 
         <p class="mt-6 text-center text-sm text-slate-500">
           Already have an account?
-          <a routerLink="/login" class="font-medium text-brand-600 hover:underline">Sign in</a>
+          <a
+            routerLink="/login"
+            class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+            >Sign in</a
+          >
         </p>
       </div>
     </div>

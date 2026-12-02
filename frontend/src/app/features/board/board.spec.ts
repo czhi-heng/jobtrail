@@ -117,6 +117,38 @@ describe('Board', () => {
     );
   });
 
+  it('moves a card with the keyboard-friendly "Move to…" menu', async () => {
+    const { fixture, el, column } = await setup();
+    const trigger = el.querySelector<HTMLButtonElement>(
+      '[aria-label="Move Acme to another stage"]',
+    )!;
+    trigger.click();
+    await fixture.whenStable();
+
+    // CDK renders the menu in an overlay on <body>, listing every stage except the current one.
+    const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+    expect(items.map((i) => i.textContent?.trim())).toEqual([
+      'Wishlist',
+      'Assessment',
+      'Interview',
+      'Offer',
+      'Rejected',
+    ]);
+    items.find((i) => i.textContent?.trim() === 'Offer')!.click();
+    await fixture.whenStable();
+
+    expect(column('Applied')).toEqual(['Globex']);
+    expect(column('Offer')).toEqual(['Acme']);
+    expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain('Moved Acme to Offer');
+    expect(document.activeElement).toBe(
+      el.querySelector('[aria-label="Move Acme to another stage"]'),
+    );
+
+    const req = backend.expectOne('/api/v1/applications/1/move');
+    expect(req.request.body).toEqual({ status: 'offer', position: 0 });
+    req.flush({ data: app(1, 'Acme', 'offer', 0) });
+  });
+
   it('ignores a drop back onto the same place', async () => {
     const { drop } = await setup();
     drop(dropEvent('applied', 'applied', 1, 1));

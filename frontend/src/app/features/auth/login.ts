@@ -14,7 +14,7 @@ import { OAUTH_ERRORS, OauthButtons } from './oauth-buttons';
       <div class="w-full max-w-sm">
         <div class="mb-8 text-center">
           <span
-            class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-brand-600 font-semibold text-white"
+            class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-brand-600 font-semibold text-on-brand"
             >JT</span
           >
           <h1 class="text-2xl font-semibold">Welcome back</h1>
@@ -65,7 +65,9 @@ import { OAUTH_ERRORS, OauthButtons } from './oauth-buttons';
 
         <p class="mt-6 text-center text-sm text-slate-500">
           New here?
-          <a routerLink="/register" class="font-medium text-brand-600 hover:underline"
+          <a
+            routerLink="/register"
+            class="font-medium text-brand-600 hover:underline dark:text-brand-400"
             >Create an account</a
           >
         </p>

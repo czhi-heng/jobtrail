@@ -90,7 +90,9 @@ const CATEGORY_LABELS: Record<SkillCategory, string> = {
         @if (data.skills.length === 0) {
           <p class="p-5 text-sm text-slate-500">
             No data yet —
-            <a routerLink="/applications/new" class="text-brand-600 hover:underline"
+            <a
+              routerLink="/applications/new"
+              class="text-brand-600 hover:underline dark:text-brand-400"
               >add an application with a job description</a
             >.
           </p>
