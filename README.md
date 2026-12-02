@@ -103,6 +103,17 @@ cd backend && npm test          # unit + integration (needs the db container)
 cd frontend && npx ng test --watch=false
 ```
 
+End-to-end, with Playwright against the running stack (demo login → add an application → see the
+detected skills → drag the card → rate a skill → the radar updates):
+
+```bash
+docker compose up -d --build && docker compose exec api node dist/db/seed.js
+cd e2e && npm ci && npx playwright install chromium && npm test
+# against `ng serve` instead: E2E_BASE_URL=http://localhost:4200 npm test
+```
+
+CI runs the same journey against `docker compose up` on every push.
+
 ## API overview
 
 | Method | Endpoint | Description |
