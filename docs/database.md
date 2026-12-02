@@ -81,16 +81,17 @@ Migrations live in `backend/src/db/migrations/` and are applied in filename orde
 
 ## Indexes and why they exist
 
-| Index | Serves |
-| --- | --- |
-| `applications (user_id, status, position)` | The board query: "my applications grouped by status in order" — also used by position shifts during drag-and-drop |
-| `application_skills` PK `(application_id, skill_id)` | Skill gap for one job; prevents duplicates |
-| `application_skills (skill_id)` | Insights aggregation joins from the skill side |
-| `user_skills` PK `(user_id, skill_id)` | Upsert of ratings and the LEFT JOIN in gap/insight queries |
-| `refresh_tokens (token_hash)` unique | O(1) token lookup on refresh |
-| `interview_rounds (application_id, scheduled_at)` | The timeline on the detail page (one application's rounds by date) and joining rounds to applications by date window for the upcoming list |
-| `prep_items (application_id, position)` | The checklist on the detail page, already in display order |
-| `prep_items (application_id, skill_id)` unique | "Add my gaps" uses `INSERT IGNORE`, so clicking it twice can't create duplicates. Hand-written items have `skill_id NULL`, and NULLs don't collide |
+| Index                                                | Serves                                                                                                                                             |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `applications (user_id, status, position)`           | The board query: "my applications grouped by status in order" — also used by position shifts during drag-and-drop                                  |
+| `application_skills` PK `(application_id, skill_id)` | Skill gap for one job; prevents duplicates                                                                                                         |
+| `application_skills (skill_id)`                      | Insights aggregation joins from the skill side                                                                                                     |
+| `user_skills` PK `(user_id, skill_id)`               | Upsert of ratings and the LEFT JOIN in gap/insight queries                                                                                         |
+| `refresh_tokens (token_hash)` unique                 | O(1) token lookup on refresh                                                                                                                       |
+| `interview_rounds (application_id, scheduled_at)`    | The timeline on the detail page (one application's rounds by date) and joining rounds to applications by date window for the upcoming list         |
+| `applications (user_id, applied_at)`                 | Applications per week on the dashboard: a range scan on `applied_at` for one user                                                                  |
+| `prep_items (application_id, position)`              | The checklist on the detail page, already in display order                                                                                         |
+| `prep_items (application_id, skill_id)` unique       | "Add my gaps" uses `INSERT IGNORE`, so clicking it twice can't create duplicates. Hand-written items have `skill_id NULL`, and NULLs don't collide |
 
 ## Interesting queries
 
@@ -128,6 +129,53 @@ UPDATE applications SET status = :to, position = :newPos WHERE id = :id;
 Trade-off: a move touches O(n) rows in the column. For a personal board (tens of cards) that is
 negligible and keeps reads simple (`ORDER BY position`). At scale I'd switch to fractional/lexicographic
 ranks so a move updates one row.
+
+### Dashboard pipeline (`insights.repository.ts`)
+
+All four numbers come from SQL; the service only renames columns and works out percentages.
+
+**Applications per ISO week, zero-filled.** A recursive CTE produces the Monday of each of the last
+12 weeks, and a `LEFT JOIN` counts applications in each week, so a week with no applications still
+appears as 0:
+
+```sql
+WITH RECURSIVE week_list AS (
+  SELECT CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY AS week_start, 1 AS n
+  UNION ALL
+  SELECT week_start - INTERVAL 7 DAY, n + 1 FROM week_list WHERE n < 12
+)
+SELECT w.week_start, YEARWEEK(w.week_start, 3) AS year_week, COUNT(a.id) AS applications
+FROM week_list w
+LEFT JOIN applications a
+       ON a.user_id = :userId
+      AND a.applied_at >= w.week_start
+      AND a.applied_at <  w.week_start + INTERVAL 7 DAY
+GROUP BY w.week_start;
+```
+
+`YEARWEEK(…, 3)` (ISO weeks, Monday start) is only used for the label. The join compares
+`applied_at` with a date range instead of `YEARWEEK(a.applied_at) = …`. Wrapping the column in a
+function would stop MariaDB from using the `(user_id, applied_at)` index.
+
+**Funnel without a status history.** Only the current status is stored, so a rejected application
+would otherwise drop out of every stage. A stage counts as reached if the status is at or past it,
+_or_ a round shows it happened: an online assessment means the assessment stage, and any other
+round type except `other` means the interview stage. The derived table finds that per application
+with `MAX(condition)`, and the outer query uses conditional sums such as
+`SUM(reached_applied AND (status IN ('interview','offer') OR has_interview))`. The response rate
+counts every applied application whose status moved past `applied`, rejections included.
+
+**Median days to first round** uses MariaDB's `MEDIAN()` window function over a per-application
+`DATEDIFF(MIN(r.scheduled_at), a.applied_at)`:
+
+```sql
+SELECT DISTINCT MEDIAN(days) OVER () AS median, COUNT(*) OVER () AS sample
+FROM (SELECT DATEDIFF(MIN(r.scheduled_at), a.applied_at) AS days
+      FROM applications a JOIN interview_rounds r ON r.application_id = a.id
+      WHERE a.user_id = :userId AND a.applied_at IS NOT NULL AND r.scheduled_at IS NOT NULL
+      GROUP BY a.id, a.applied_at
+      HAVING days >= 0) first_rounds;
+```
 
 ### Safe dynamic SQL
 

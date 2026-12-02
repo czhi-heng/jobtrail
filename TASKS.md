@@ -53,7 +53,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 4 — Dashboard & "This week"
 
-- [ ] **4.1 Stats API** `GET /insights/pipeline` — all computed in SQL (show off aggregation):
+- [x] **4.1 Stats API** `GET /insights/pipeline` — all computed in SQL (show off aggregation):
       counts per status; applications per ISO week (last 12 weeks, `YEARWEEK`); funnel conversion
       (applied → assessment → interview → offer); response rate (% of applied that moved past `applied`);
       median days from applied → first round. Add any indexes needed and explain them in `docs/database.md`.

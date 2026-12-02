@@ -18,6 +18,7 @@ tags:
   - name: Skills
   - name: Rounds
   - name: Prep
+  - name: Insights
 security:
   - bearerAuth: []
 
@@ -389,6 +390,20 @@ paths:
                   data: { $ref: '#/components/schemas/PrepItem' }
         '404': { $ref: '#/components/responses/Error' }
 
+  /insights/pipeline:
+    get:
+      tags: [Insights]
+      summary: Dashboard stats, all computed in SQL
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Pipeline' }
+
   /skills:
     get:
       tags: [Skills]
@@ -666,3 +681,34 @@ components:
           properties:
             created: { type: integer }
             items: { type: array, items: { $ref: '#/components/schemas/PrepItem' } }
+    Pipeline:
+      type: object
+      properties:
+        total: { type: integer }
+        byStatus:
+          type: object
+          additionalProperties: { type: integer }
+          description: Count per status, every status present
+        weekly:
+          type: array
+          description: Applications sent per ISO week, last 12 weeks, oldest first, zero-filled
+          items:
+            type: object
+            properties:
+              weekStart: { type: string, format: date, description: Monday of the week }
+              yearWeek: { type: integer, example: 202649 }
+              applications: { type: integer }
+        funnel:
+          type: array
+          description: Applications that reached at least each stage (status or a round proves it)
+          items:
+            type: object
+            properties:
+              stage: { type: string, enum: [applied, assessment, interview, offer] }
+              count: { type: integer }
+              pct: { type: [integer, 'null'], description: '% of applied' }
+        responseRate:
+          type: [integer, 'null']
+          description: '% of applied that moved past applied (rejections count as a response)'
+        medianDaysToFirstRound: { type: [number, 'null'] }
+        firstRoundSample: { type: integer, description: Applications the median is based on }
