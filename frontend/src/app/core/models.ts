@@ -137,3 +137,15 @@ export interface Round {
 export type RoundInput = Partial<
   Pick<Round, 'roundType' | 'title' | 'scheduledAt' | 'durationMin' | 'outcome' | 'notes'>
 >;
+
+export interface PrepItem {
+  id: number;
+  applicationId: number;
+  roundId: number | null;
+  /** Set when the item was generated from a skill gap. */
+  skillId: number | null;
+  text: string;
+  done: boolean;
+  position: number;
+  createdAt: string;
+}

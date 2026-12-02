@@ -7,6 +7,7 @@ import {
   input,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApplicationsApi } from '../../core/api/applications.api';
@@ -15,12 +16,13 @@ import { SkillsApi } from '../../core/api/skills.api';
 import { ApplicationStatus, ApplicationDetail as Detail, Round } from '../../core/models';
 import { RatingInput } from '../../shared/rating-input';
 import { InterviewTimeline } from './interview-timeline';
+import { PrepChecklist } from './prep-checklist';
 import { suggestedStage } from '../../shared/rounds';
 import { GAP_META, STATUS_META } from '../../shared/status';
 
 @Component({
   selector: 'app-application-detail',
-  imports: [RouterLink, DatePipe, CurrencyPipe, RatingInput, InterviewTimeline],
+  imports: [RouterLink, DatePipe, CurrencyPipe, RatingInput, InterviewTimeline, PrepChecklist],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/board" class="text-sm text-slate-500 hover:text-slate-800">← Board</a>
@@ -100,8 +102,19 @@ import { GAP_META, STATUS_META } from '../../shared/status';
                   </li>
                 }
               </ul>
+              @if (gapCount() > 0) {
+                <button
+                  type="button"
+                  class="btn-secondary mt-4 w-full sm:w-auto"
+                  (click)="checklist()?.addFromGaps()"
+                >
+                  Add my {{ gapCount() }} gap{{ gapCount() === 1 ? '' : 's' }} to the checklist
+                </button>
+              }
             }
           </section>
+
+          <app-prep-checklist [applicationId]="a.id" />
 
           @if (suggestion(); as next) {
             <div
@@ -194,6 +207,13 @@ export class ApplicationDetail implements OnInit {
   protected readonly deleting = signal(false);
   /** Stage to offer after a round is added (2.4); null hides the banner. */
   protected readonly suggestion = signal<ApplicationStatus | null>(null);
+  protected readonly checklist = viewChild(PrepChecklist);
+  /** Skills this job needs that are rated below 3 or not rated yet. */
+  protected readonly gapCount = computed(
+    () =>
+      this.app()?.skillGap.skills.filter((s) => s.status === 'gap' || s.status === 'unrated')
+        .length ?? 0,
+  );
   protected readonly unrated = computed(
     () => this.app()?.skillGap.skills.filter((s) => s.rating === null).length ?? 0,
   );

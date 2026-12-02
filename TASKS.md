@@ -48,7 +48,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 - [x] **3.2 API.** CRUD + `PATCH /prep-items/:id/toggle`. `POST /applications/:id/prep-items/from-gaps`
       creates one item per skill with status `gap`/`unrated` ("Revise Angular signals" style text), skipping
       duplicates. Tests.
-- [ ] **3.3 UI.** Checklist card on the detail page with progress bar, add/remove/toggle,
+- [x] **3.3 UI.** Checklist card on the detail page with progress bar, add/remove/toggle,
       and a **"Add my gaps to checklist"** button on the skill-match card.
 
 ## Phase 4 — Dashboard & "This week"
