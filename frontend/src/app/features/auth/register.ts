@@ -3,10 +3,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api/error-message';
 import { AuthService } from '../../core/auth/auth.service';
+import { OauthButtons } from './oauth-buttons';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, OauthButtons],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex min-h-screen items-center justify-center px-4">
@@ -52,6 +53,7 @@ import { AuthService } from '../../core/auth/auth.service';
           <button type="submit" class="btn-primary w-full" [disabled]="loading()">
             {{ loading() ? 'Creating account…' : 'Create account' }}
           </button>
+          <app-oauth-buttons />
         </form>
 
         <p class="mt-6 text-center text-sm text-slate-500">

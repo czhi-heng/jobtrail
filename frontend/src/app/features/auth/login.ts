@@ -3,10 +3,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api/error-message';
 import { AuthService } from '../../core/auth/auth.service';
+import { OAUTH_ERRORS, OauthButtons } from './oauth-buttons';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, OauthButtons],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex min-h-screen items-center justify-center px-4">
@@ -59,6 +60,7 @@ import { AuthService } from '../../core/auth/auth.service';
           >
             Try the demo account
           </button>
+          <app-oauth-buttons />
         </form>
 
         <p class="mt-6 text-center text-sm text-slate-500">
@@ -77,7 +79,9 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly loading = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<string | null>(
+    OAUTH_ERRORS[this.route.snapshot.queryParamMap.get('oauthError') ?? ''] ?? null,
+  );
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],

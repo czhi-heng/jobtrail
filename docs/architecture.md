@@ -61,6 +61,44 @@ sequenceDiagram
   user lands straight on their board.
 - Concurrent 401s share a single in-flight refresh (`shareReplay`) in `AuthService.refresh()`.
 
+### Sign in with GitHub (OAuth 2.0 Authorization Code flow)
+
+Written by hand in `backend/src/modules/auth/oauth/` (no Passport), so every step is visible:
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant SPA
+  participant API
+  participant GH as GitHub
+  participant DB
+  SPA->>B: "Continue with GitHub" is a plain link
+  B->>API: GET /auth/github
+  API-->>B: 302 to github.com/login/oauth/authorize?client_id&redirect_uri&scope&state<br/>+ Set-Cookie jt_oauth_state=state (signed, httpOnly, SameSite=Lax, 10 min)
+  B->>GH: authorize page, user clicks "Authorize"
+  GH-->>B: 302 to /api/v1/auth/github/callback?code&state
+  B->>API: GET /auth/github/callback?code&state (+ jt_oauth_state cookie)
+  Note over API: state must equal the signed cookie (CSRF check), cookie cleared
+  API->>GH: POST /login/oauth/access_token {client_id, client_secret, code}
+  GH-->>API: {access_token}
+  API->>GH: GET /user, GET /user/emails (Bearer token)
+  GH-->>API: id, login, name, primary verified email
+  API->>DB: oauth_accounts by (github, id)?<br/>else user by verified email? else create user<br/>then INSERT oauth_accounts
+  API->>DB: INSERT refresh_tokens (same as password login)
+  API-->>B: 302 to APP_URL/dashboard + Set-Cookie jt_refresh
+  B->>SPA: load /dashboard
+  SPA->>API: POST /auth/refresh (session restore, as on any reload)
+  API-->>SPA: {user, accessToken}
+```
+
+- The GitHub access token is used once on the server and thrown away. The SPA only ever holds
+  JobTrail's own short-lived access token.
+- Failures (cancelled, bad state, refused code, no verified email) redirect to
+  `/login?oauthError=<reason>` and the login page shows a matching message.
+- Local setup: create an OAuth App at github.com/settings/developers with callback
+  `http://localhost:4200/api/v1/auth/github/callback` (the dev server proxies `/api`), then set
+  `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `backend/.env`. Without them the button is hidden.
+
 ## Skill Radar pipeline
 
 ```mermaid

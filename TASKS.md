@@ -68,7 +68,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
       `/auth/github` → redirect with `state` (stored in a short-lived signed cookie) → `/auth/github/callback`
       exchanges code, fetches profile/email, links or creates user, issues the same JWT + refresh cookie,
       redirects to the SPA. Tests mock the GitHub HTTP calls.
-- [ ] **5.3 UI** "Continue with GitHub" button on login/register. Document the flow with a sequence diagram
+- [x] **5.3 UI** "Continue with GitHub" button on login/register. Document the flow with a sequence diagram
       in `docs/architecture.md`. (Optional: Google too.)
 
 ## Phase 6 — Quality & testing depth
