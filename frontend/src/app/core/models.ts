@@ -104,3 +104,36 @@ export interface Page<T> {
 export interface ApiError {
   error: { code: string; message: string; details?: Record<string, string[]> };
 }
+
+export const ROUND_TYPES = [
+  'recruiter_call',
+  'online_assessment',
+  'technical',
+  'live_coding',
+  'system_design',
+  'behavioural',
+  'final',
+  'other',
+] as const;
+export type RoundType = (typeof ROUND_TYPES)[number];
+
+export const ROUND_OUTCOMES = ['pending', 'passed', 'failed', 'cancelled'] as const;
+export type RoundOutcome = (typeof ROUND_OUTCOMES)[number];
+
+export interface Round {
+  id: number;
+  applicationId: number;
+  roundType: RoundType;
+  title: string;
+  /** ISO 8601 in UTC, or null while not scheduled. */
+  scheduledAt: string | null;
+  durationMin: number | null;
+  outcome: RoundOutcome;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type RoundInput = Partial<
+  Pick<Round, 'roundType' | 'title' | 'scheduledAt' | 'durationMin' | 'outcome' | 'notes'>
+>;

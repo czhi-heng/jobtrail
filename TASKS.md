@@ -36,7 +36,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 - [x] **2.2 API.** `GET/POST /applications/:id/rounds`, `PATCH/DELETE /rounds/:roundId`.
       Ownership enforced via JOIN to applications.user_id. Zod schemas, OpenAPI, integration tests
       (incl. other-user isolation).
-- [ ] **2.3 UI.** Timeline section on the application detail page: list rounds by date, add/edit inline
+- [x] **2.3 UI.** Timeline section on the application detail page: list rounds by date, add/edit inline
       form, outcome badge. Mobile friendly.
 - [ ] **2.4 Auto-stage suggestion.** When a round is added to an `applied` application, offer a one-click
       "Move to Interview/Assessment" (based on round_type). Small but thoughtful UX.

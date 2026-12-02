@@ -14,11 +14,12 @@ import { errorMessage } from '../../core/api/error-message';
 import { SkillsApi } from '../../core/api/skills.api';
 import { ApplicationDetail as Detail } from '../../core/models';
 import { RatingInput } from '../../shared/rating-input';
+import { InterviewTimeline } from './interview-timeline';
 import { GAP_META, STATUS_META } from '../../shared/status';
 
 @Component({
   selector: 'app-application-detail',
-  imports: [RouterLink, DatePipe, CurrencyPipe, RatingInput],
+  imports: [RouterLink, DatePipe, CurrencyPipe, RatingInput, InterviewTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a routerLink="/board" class="text-sm text-slate-500 hover:text-slate-800">← Board</a>
@@ -47,58 +48,62 @@ import { GAP_META, STATUS_META } from '../../shared/status';
       </div>
 
       <div class="grid gap-6 lg:grid-cols-3">
-        <!-- Skill gap: the core feature -->
-        <section class="card p-5 lg:col-span-2">
-          <div class="mb-4 flex items-baseline gap-3">
-            <h2 class="font-semibold">Skill match</h2>
-            @if (a.skillGap.matchPct !== null) {
-              <span class="text-sm text-slate-500">
-                <strong class="text-slate-900">{{ a.skillGap.matchPct }}%</strong> of required
-                skills rated strong
-              </span>
-            }
-          </div>
-
-          @if (a.skillGap.skills.length === 0) {
-            <p class="text-sm text-slate-500">
-              No skills detected yet.
-              <a
-                [routerLink]="['/applications', a.id, 'edit']"
-                class="text-brand-600 hover:underline"
-                >Paste the job description</a
-              >
-              to see how you match.
-            </p>
-          } @else {
-            @if (unrated() > 0) {
-              <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                Rate your confidence below to get an accurate match ({{ unrated() }} unrated).
-              </p>
-            }
-            <ul class="divide-y divide-slate-100">
-              @for (s of a.skillGap.skills; track s.id) {
-                <li class="flex flex-wrap items-center gap-3 py-2.5">
-                  <span class="min-w-32 flex-1 text-sm font-medium">
-                    {{ s.name }}
-                    @if (s.mentions > 1) {
-                      <span class="text-xs font-normal text-slate-400"
-                        >mentioned {{ s.mentions }}×</span
-                      >
-                    }
-                  </span>
-                  <app-rating-input
-                    [value]="s.rating"
-                    [label]="s.name"
-                    (changed)="rate(s.id, $event)"
-                  />
-                  <span class="chip w-20 justify-center" [class]="gapMeta[s.status].badge">{{
-                    gapMeta[s.status].label
-                  }}</span>
-                </li>
+        <div class="space-y-6 lg:col-span-2">
+          <!-- Skill gap: the core feature -->
+          <section class="card p-5">
+            <div class="mb-4 flex items-baseline gap-3">
+              <h2 class="font-semibold">Skill match</h2>
+              @if (a.skillGap.matchPct !== null) {
+                <span class="text-sm text-slate-500">
+                  <strong class="text-slate-900">{{ a.skillGap.matchPct }}%</strong> of required
+                  skills rated strong
+                </span>
               }
-            </ul>
-          }
-        </section>
+            </div>
+
+            @if (a.skillGap.skills.length === 0) {
+              <p class="text-sm text-slate-500">
+                No skills detected yet.
+                <a
+                  [routerLink]="['/applications', a.id, 'edit']"
+                  class="text-brand-600 hover:underline"
+                  >Paste the job description</a
+                >
+                to see how you match.
+              </p>
+            } @else {
+              @if (unrated() > 0) {
+                <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  Rate your confidence below to get an accurate match ({{ unrated() }} unrated).
+                </p>
+              }
+              <ul class="divide-y divide-slate-100">
+                @for (s of a.skillGap.skills; track s.id) {
+                  <li class="flex flex-wrap items-center gap-3 py-2.5">
+                    <span class="min-w-32 flex-1 text-sm font-medium">
+                      {{ s.name }}
+                      @if (s.mentions > 1) {
+                        <span class="text-xs font-normal text-slate-400"
+                          >mentioned {{ s.mentions }}×</span
+                        >
+                      }
+                    </span>
+                    <app-rating-input
+                      [value]="s.rating"
+                      [label]="s.name"
+                      (changed)="rate(s.id, $event)"
+                    />
+                    <span class="chip w-20 justify-center" [class]="gapMeta[s.status].badge">{{
+                      gapMeta[s.status].label
+                    }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <app-interview-timeline [applicationId]="a.id" />
+        </div>
 
         <aside class="space-y-6">
           <section class="card space-y-3 p-5 text-sm">
