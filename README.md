@@ -22,7 +22,11 @@
 >
 > Then open http://localhost:8080 and click **Try the demo account**.
 
-![Dashboard](docs/screenshots/7-dashboard.png)
+![JobTrail in 40 seconds: demo login, dragging a card, skills detected while typing a job description, rating a skill, and the Skill Radar updating](docs/demo/jobtrail-demo.gif)
+
+<sub>40 seconds, recorded from the real app (not a mock-up): log in with the demo account → drag a card → paste a job
+description and watch the skills appear → rate MariaDB and see it go from Gap to Strong → turn the gaps into a
+checklist → the Skill Radar re-ranks what to study next → dark mode. [Watch it as an MP4](docs/demo/jobtrail-demo.mp4).</sub>
 
 ## Why I built this
 
@@ -69,6 +73,8 @@ and resolves overlaps longest-match-first (`Tailwind CSS` is not double-counted 
 | Board (drag and drop, or the ⋯ menu) | One application: skill match, rounds, prep |
 | --- | --- |
 | ![Board](docs/screenshots/2-board.png) | ![Detail](docs/screenshots/3-detail.png) |
+
+![Dashboard](docs/screenshots/7-dashboard.png)
 
 | Dark mode | Mobile |
 | --- | --- |

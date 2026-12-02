@@ -5,6 +5,7 @@ to try the app, understand what it does, and know where to look in the code with
 Pick whichever part fits the time you have.
 
 - [The project in 30 seconds](#the-project-in-30-seconds)
+- [Watch it first (40 seconds)](#watch-it-first-40-seconds)
 - [Try it (about 3 minutes to set up)](#try-it)
 - [A 5-minute tour of the app](#a-5-minute-tour)
 - [Where to look in the code](#where-to-look-in-the-code)
@@ -22,6 +23,12 @@ I am in each one. Across all my applications it ranks what I should study next. 
 It is a full-stack TypeScript app: **Angular 22** on the front end, **Node.js 22 + Express 5** for the
 API, and **MariaDB 11** with hand-written SQL (no ORM, on purpose). It runs in Docker and has CI on
 GitHub Actions with unit, integration and end-to-end tests.
+
+## Watch it first (40 seconds)
+
+![JobTrail demo](demo/jobtrail-demo.gif)
+
+The same journey as the tour below, recorded from the real app ([MP4 version](demo/jobtrail-demo.mp4)).
 
 ## Try it
 
