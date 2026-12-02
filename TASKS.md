@@ -73,7 +73,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 6 — Quality & testing depth
 
-- [ ] **6.1 Frontend component tests** for Board (grouping, optimistic move + rollback), ApplicationForm
+- [x] **6.1 Frontend component tests** for Board (grouping, optimistic move + rollback), ApplicationForm
       (validation, edit mode patching), SkillRadar (rating rollback).
 - [ ] **6.2 E2E with Playwright** (`/e2e`): login with demo → add application with JD → see detected skills →
       drag card → rate a skill → radar updates. Run in CI against `docker compose up`.
