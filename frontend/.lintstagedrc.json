@@ -1,0 +1,4 @@
+{
+  "src/**/*.{ts,html}": ["eslint --fix --max-warnings=0", "prettier --write"],
+  "src/**/*.{css,json}": "prettier --write"
+}

@@ -76,6 +76,7 @@ Requirements: Node 22+, Docker.
 
 ```bash
 git clone https://github.com/czhi-heng/jobtrail.git && cd jobtrail
+npm install                                   # git hooks: Prettier + ESLint on staged files
 docker compose up -d db                       # MariaDB (creates jobtrail + jobtrail_test)
 
 cd backend

@@ -1,0 +1,12 @@
+{
+  "name": "jobtrail",
+  "private": true,
+  "description": "Git hooks for the JobTrail monorepo (backend/ and frontend/ have their own package.json)",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0"
+  }
+}

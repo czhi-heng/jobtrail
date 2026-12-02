@@ -22,7 +22,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 - [ ] **1.1 First push.** `git init`, commit, create a public GitHub repo `jobtrail`, push.
       Update `YOUR NAME` in `LICENSE` and the GitHub links in `README.md`.
       Done: CI badge in README is green.
-- [ ] **1.2 Husky + lint-staged.** Root `package.json` with Husky pre-commit running Prettier + ESLint on
+- [x] **1.2 Husky + lint-staged.** Root `package.json` with Husky pre-commit running Prettier + ESLint on
       staged files in both apps. Done: a badly formatted commit is auto-fixed or blocked.
 - [ ] **1.3 Branch protection.** Protect `main`: require PR + passing CI. From now on use
       `feat/<task>` branches and PRs (use the PR template — it is your "code review" evidence).
