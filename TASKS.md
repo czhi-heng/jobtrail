@@ -19,7 +19,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 1 — Get it on GitHub (do this first, by hand)
 
-- [ ] **1.1 First push.** `git init`, commit, create a public GitHub repo `jobtrail`, push.
+- [x] **1.1 First push.** `git init`, commit, create a public GitHub repo `jobtrail`, push.
       Update `YOUR NAME` in `LICENSE` and the GitHub links in `README.md`.
       Done: CI badge in README is green.
 - [x] **1.2 Husky + lint-staged.** Root `package.json` with Husky pre-commit running Prettier + ESLint on
