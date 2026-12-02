@@ -102,7 +102,13 @@ export interface Page<T> {
 }
 
 export interface ApiError {
-  error: { code: string; message: string; details?: Record<string, string[]> };
+  error: {
+    code: string;
+    message: string;
+    details?: Record<string, string[]>;
+    /** Matches the X-Request-Id header and the server logs. */
+    requestId?: string;
+  };
 }
 
 export const ROUND_TYPES = [

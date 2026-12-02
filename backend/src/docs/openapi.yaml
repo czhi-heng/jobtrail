@@ -9,7 +9,11 @@ info:
     httpOnly `jt_refresh` cookie. Send `Authorization: Bearer <accessToken>` on protected routes.
     When it expires, call `POST /auth/refresh` (cookie is sent automatically) to rotate both tokens.
 
-    **Errors** always look like `{ "error": { "code": "NOT_FOUND", "message": "...", "details": {} } }`.
+    **Errors** always look like
+    `{ "error": { "code": "NOT_FOUND", "message": "...", "details": {}, "requestId": "..." } }`.
+
+    **Request ids:** every response has an `X-Request-Id` header (yours is reused if you send a
+    short, plain one). The same id is in the server logs as `reqId` and in error bodies as `requestId`.
 servers:
   - url: /api/v1
 tags:
@@ -602,6 +606,9 @@ components:
                   code: { type: string }
                   message: { type: string }
                   details: {}
+                  requestId:
+                    type: string
+                    description: Same as the X-Request-Id response header; quote it when reporting a problem.
   schemas:
     Status:
       type: string

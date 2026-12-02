@@ -23,13 +23,18 @@ refresh-token cookie `SameSite=Strict` and avoids CORS in production.
 ## Backend layers
 
 ```
-request → helmet/cors/compression/json → route
+request → pino-http             X-Request-Id: reuse a plain incoming one (Nginx sets it) or make a UUID
+        → helmet/cors/compression/json → route
         → validate(zod)          rejects bad input with 400 + field errors
         → requireAuth            verifies JWT, sets res.locals.userId
         → service                business rules, transactions, snake_case → camelCase DTOs
         → repository             parameterised SQL only
-        → errorHandler           AppError → { error: { code, message, details } }, else 500 (logged)
+        → errorHandler           AppError → { error: { code, message, details, requestId } }, else 500 (logged)
 ```
+
+Every log line has `reqId`, every response has an `X-Request-Id` header, and every error body has the
+same `requestId`. For a 500 the UI shows it as "(ref …)", so a user's bug report leads straight to
+the matching log lines.
 
 Each feature lives in `src/modules/<feature>/` with `*.routes.ts`, `*.service.ts`, `*.repository.ts`,
 `*.schemas.ts`. `createApp()` is separate from `server.ts` so tests can mount the app without opening a port.

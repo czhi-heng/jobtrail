@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import { Router, type CookieOptions, type Response } from 'express';
 import { env } from '../../../config/env';
 import { AppError } from '../../../utils/AppError';
-import { logger } from '../../../utils/logger';
 import { setRefreshCookie } from '../auth.controller';
 import { authService } from '../auth.service';
 import { authorizeUrl, exchangeCode, fetchProfile, GithubError } from './github.client';
@@ -70,10 +69,10 @@ githubRouter.get('/callback', async (req, res) => {
     res.redirect(`${env.appUrl}/dashboard`);
   } catch (err) {
     if (err instanceof GithubError) {
-      logger.warn({ reason: err.reason }, 'GitHub sign-in failed');
+      req.log.warn({ reason: err.reason }, 'GitHub sign-in failed');
       return failTo(res, REASONS[err.reason] ?? 'github_failed');
     }
-    logger.error({ err }, 'GitHub sign-in crashed');
+    req.log.error({ err }, 'GitHub sign-in crashed');
     return failTo(res, 'github_failed');
   }
 });

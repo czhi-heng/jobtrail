@@ -11,6 +11,7 @@ import YAML from 'yaml';
 import { env } from './config/env';
 import { pool } from './db/pool';
 import { errorHandler, notFoundHandler } from './middleware/error';
+import { REQUEST_ID_HEADER, requestId } from './middleware/request-id';
 import { applicationsRouter } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { insightsRouter } from './modules/insights/insights.routes';
@@ -23,12 +24,13 @@ export function createApp(): Express {
   const app = express();
 
   app.set('trust proxy', 1); // behind Nginx in production
+  // First, so every log line and every response (errors included) carries the request id.
+  app.use(pinoHttp({ logger, genReqId: requestId, autoLogging: !env.isTest }));
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigins, credentials: true }));
+  app.use(cors({ origin: env.corsOrigins, credentials: true, exposedHeaders: [REQUEST_ID_HEADER] }));
   app.use(compression());
   app.use(express.json({ limit: '200kb' }));
   app.use(cookieParser(env.cookieSecret));
-  app.use(pinoHttp({ logger, autoLogging: !env.isTest }));
 
   app.get('/api/health', async (_req, res) => {
     await pool.query('SELECT 1');
