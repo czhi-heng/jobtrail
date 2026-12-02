@@ -16,6 +16,7 @@ tags:
   - name: Auth
   - name: Applications
   - name: Skills
+  - name: Rounds
 security:
   - bearerAuth: []
 
@@ -211,6 +212,73 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '#/components/schemas/SkillGap' }
+
+  /applications/{id}/rounds:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Rounds]
+      summary: Interview rounds of an application (by date, unscheduled last)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Round' } }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Rounds]
+      summary: Add an interview round
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/RoundInput'
+                - required: [roundType]
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Round' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /rounds/{roundId}:
+    parameters:
+      - { name: roundId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      tags: [Rounds]
+      summary: Update a round (e.g. record the outcome)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoundInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Round' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Rounds]
+      summary: Delete a round
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
 
   /skills:
     get:
@@ -437,3 +505,35 @@ components:
             demandPct: { type: integer }
             rating: { type: [integer, 'null'] }
             gapScore: { type: integer, description: '0-100; high demand × low confidence' }
+    RoundType:
+      type: string
+      enum:
+        [recruiter_call, online_assessment, technical, live_coding, system_design, behavioural, final, other]
+    RoundOutcome:
+      type: string
+      enum: [pending, passed, failed, cancelled]
+    RoundInput:
+      type: object
+      properties:
+        roundType: { $ref: '#/components/schemas/RoundType' }
+        title: { type: string, maxLength: 150, description: Defaults to a label for the round type }
+        scheduledAt:
+          type: [string, 'null']
+          format: date-time
+          description: ISO 8601 with offset, e.g. 2026-12-05T09:30:00+08:00. Stored in UTC.
+        durationMin: { type: [integer, 'null'], minimum: 1, maximum: 1440 }
+        outcome: { $ref: '#/components/schemas/RoundOutcome' }
+        notes: { type: [string, 'null'] }
+    Round:
+      type: object
+      properties:
+        id: { type: integer }
+        applicationId: { type: integer }
+        roundType: { $ref: '#/components/schemas/RoundType' }
+        title: { type: string }
+        scheduledAt: { type: [string, 'null'], format: date-time }
+        durationMin: { type: [integer, 'null'] }
+        outcome: { $ref: '#/components/schemas/RoundOutcome' }
+        notes: { type: [string, 'null'] }
+        createdAt: { type: string }
+        updatedAt: { type: string }

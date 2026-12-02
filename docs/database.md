@@ -76,7 +76,7 @@ Migrations live in `backend/src/db/migrations/` and are applied in filename orde
 | `application_skills (skill_id)` | Insights aggregation joins from the skill side |
 | `user_skills` PK `(user_id, skill_id)` | Upsert of ratings and the LEFT JOIN in gap/insight queries |
 | `refresh_tokens (token_hash)` unique | O(1) token lookup on refresh |
-| `interview_rounds (application_id, scheduled_at)` | The timeline on the detail page: one application's rounds in date order, read straight from the index without a filesort |
+| `interview_rounds (application_id, scheduled_at)` | The timeline on the detail page (one application's rounds by date) and joining rounds to applications by date window for the upcoming list |
 
 ## Interesting queries
 

@@ -33,7 +33,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
       round_type ENUM('recruiter_call','online_assessment','technical','live_coding','system_design','behavioural','final','other'),
       title, scheduled_at DATETIME NULL, duration_min, outcome ENUM('pending','passed','failed','cancelled') default 'pending',
       notes TEXT, created_at, updated_at). Index `(application_id, scheduled_at)`.
-- [ ] **2.2 API.** `GET/POST /applications/:id/rounds`, `PATCH/DELETE /rounds/:roundId`.
+- [x] **2.2 API.** `GET/POST /applications/:id/rounds`, `PATCH/DELETE /rounds/:roundId`.
       Ownership enforced via JOIN to applications.user_id. Zod schemas, OpenAPI, integration tests
       (incl. other-user isolation).
 - [ ] **2.3 UI.** Timeline section on the application detail page: list rounds by date, add/edit inline

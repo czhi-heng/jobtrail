@@ -9,7 +9,14 @@ export const app = createApp();
 export async function resetDb() {
   await migrate({ log: false });
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of ['application_skills', 'user_skills', 'applications', 'refresh_tokens', 'users']) {
+  for (const table of [
+    'interview_rounds',
+    'application_skills',
+    'user_skills',
+    'applications',
+    'refresh_tokens',
+    'users',
+  ]) {
     await pool.query(`TRUNCATE TABLE ${table}`);
   }
   await pool.query('SET FOREIGN_KEY_CHECKS = 1');
