@@ -23,6 +23,14 @@ const envSchema = z.object({
   // GitHub sign-in is enabled only when both are set (create an OAuth App at github.com/settings/developers).
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
+  // Managed databases (e.g. MariaDB Cloud) require TLS. DB_SSL_CA is the provider's CA in PEM form,
+  // only needed if it isn't publicly trusted (literal \n sequences are allowed for one-line env values).
+  DB_SSL: z.stringbool().default(false),
+  DB_SSL_CA: z.string().optional(),
+  // Connections per API process. Keep it small on serverless, where many instances may run at once.
+  DB_POOL_LIMIT: z.coerce.number().int().positive().default(10),
+  // Shared secret for scheduled jobs (Vercel Cron sends it as a Bearer token). Unset = endpoint off.
+  CRON_SECRET: z.string().min(16).optional(),
   // Writes (POST/PUT/PATCH/DELETE) allowed per signed-in user per minute.
   WRITE_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(120),
 });

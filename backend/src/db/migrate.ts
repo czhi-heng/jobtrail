@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
-import { env } from '../config/env';
+import { connectionOptions } from './pool';
 import { SKILL_DICTIONARY } from '../modules/skills/skills.dictionary';
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
@@ -13,14 +13,7 @@ const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
  *  - syncs the skill dictionary into the `skills` table
  */
 export async function migrate({ log = true } = {}): Promise<void> {
-  const conn = await mysql.createConnection({
-    host: env.DB_HOST,
-    port: env.DB_PORT,
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
-    database: env.DB_NAME,
-    multipleStatements: true,
-  });
+  const conn = await mysql.createConnection({ ...connectionOptions, multipleStatements: true });
 
   try {
     await conn.query(`CREATE TABLE IF NOT EXISTS schema_migrations (

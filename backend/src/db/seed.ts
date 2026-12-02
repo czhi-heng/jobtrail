@@ -118,7 +118,8 @@ const myRatings: Record<string, number> = {
   'rest-api': 4,
 };
 
-async function seed() {
+/** Delete the demo user (cascading to all its data) and create it again. Used by the CLI and the nightly job. */
+export async function seedDemo(): Promise<{ email: string; applications: number }> {
   await migrate({ log: false });
   await pool.query('DELETE FROM users WHERE email = ?', [DEMO.email]);
   const { user } = await authService.register(DEMO);
@@ -142,13 +143,18 @@ async function seed() {
     for (const text of prep) await prepService.create(user.id, created.id, { text });
   }
 
-  console.log(`✔ seeded demo user ${DEMO.email} / ${DEMO.password} with ${applications.length} applications`);
+  return { email: DEMO.email, applications: applications.length };
 }
 
-seed()
-  .then(() => pool.end())
-  .catch(async (err) => {
-    console.error('Seed failed:', err);
-    await pool.end();
-    process.exit(1);
-  });
+if (require.main === module) {
+  seedDemo()
+    .then(({ email, applications: n }) => {
+      console.log(`✔ seeded demo user ${email} / ${DEMO.password} with ${n} applications`);
+      return pool.end();
+    })
+    .catch(async (err) => {
+      console.error('Seed failed:', err);
+      await pool.end();
+      process.exit(1);
+    });
+}

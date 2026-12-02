@@ -1,12 +1,16 @@
 {
   "name": "jobtrail",
   "private": true,
-  "description": "Git hooks for the JobTrail monorepo (backend/ and frontend/ have their own package.json)",
+  "description": "Monorepo root: git hooks and the Vercel build (backend/ and frontend/ have their own package.json)",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "vercel-build": "npm run build --prefix backend && node scripts/migrate-on-deploy.js && npm run build --prefix frontend"
   },
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

@@ -15,6 +15,7 @@ import { REQUEST_ID_HEADER, requestId } from './middleware/request-id';
 import { applicationsRouter } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { insightsRouter } from './modules/insights/insights.routes';
+import { internalRouter } from './modules/internal/internal.routes';
 import { prepRouter } from './modules/prep/prep.routes';
 import { roundsRouter } from './modules/rounds/rounds.routes';
 import { skillsRouter } from './modules/skills/skills.routes';
@@ -45,6 +46,7 @@ export function createApp(): Express {
   v1.use('/auth', authRouter);
   v1.use('/applications', applicationsRouter);
   v1.use('/insights', insightsRouter);
+  v1.use('/internal', internalRouter); // before the routers mounted at '/', which require a user
   v1.use('/', roundsRouter);
   v1.use('/', prepRouter);
   v1.use('/', skillsRouter);

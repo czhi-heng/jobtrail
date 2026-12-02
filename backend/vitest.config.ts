@@ -10,7 +10,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/server.ts', 'src/db/seed.ts', 'src/db/explain.ts'],
+      exclude: ['src/server.ts', 'src/db/explain.ts'],
       reporter: ['text', 'json-summary', 'html'],
       // CI fails if coverage drops below these. Lines is the headline number in the README badge.
       thresholds: { lines: 80, statements: 80, functions: 80, branches: 75 },

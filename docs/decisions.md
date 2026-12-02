@@ -83,3 +83,14 @@ it before Angular boots so there's no white flash.
 Drag and drop is mouse-first, so every board card also has a "Move to…" button built on CDK Menu. It
 gives correct menu roles, arrow keys and Escape for free. After a move it announces the result through a
 live region and puts focus back on the card's button in its new column.
+
+## ADR-013: Live demo on Vercel + MariaDB Cloud, Docker kept for self-hosting
+A portfolio demo needs to be up all the time and cost nothing, and nobody should have to maintain a
+server for it. Vercel serves the Angular build and runs the unchanged Express app as one function
+(`api/index.js`). MariaDB Cloud's free serverless tier keeps the database real MariaDB, which matters
+because the dashboard uses `MEDIAN() OVER ()`, which MySQL-only hosts don't have. Things a server gave
+for free had to move: migrations run in the production build, the nightly demo reset is a Vercel Cron
+call to a secret-protected endpoint, and the pool is kept to a couple of connections because many
+function instances can run at once. The trade-offs are cold starts after idle periods and a write limit
+counted per instance. The Docker Compose setup and the EC2 guide still work unchanged for anyone
+self-hosting it.

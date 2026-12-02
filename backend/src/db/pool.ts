@@ -9,13 +9,23 @@ import { env } from '../config/env';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SqlParams = Record<string, any> | any[];
 
-export const pool: Pool = mysql.createPool({
+/** Shared by the pool and the migration runner. */
+export const connectionOptions = {
   host: env.DB_HOST,
   port: env.DB_PORT,
   user: env.DB_USER,
   password: env.DB_PASSWORD,
   database: env.DB_NAME,
-  connectionLimit: 10,
+  ssl: env.DB_SSL ? { ca: env.DB_SSL_CA?.replace(/\\n/g, '\n'), rejectUnauthorized: true } : undefined,
+};
+
+export const pool: Pool = mysql.createPool({
+  ...connectionOptions,
+  connectionLimit: env.DB_POOL_LIMIT,
+  // Drop idle connections so a sleeping serverless instance doesn't hold them open.
+  maxIdle: Math.min(env.DB_POOL_LIMIT, 2),
+  idleTimeout: 60_000,
+  enableKeepAlive: true,
   namedPlaceholders: true,
   dateStrings: true,
   decimalNumbers: true,
