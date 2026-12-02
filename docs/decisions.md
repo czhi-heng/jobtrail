@@ -49,3 +49,13 @@ The dashboard has one column chart (12 weekly values) and a four-row funnel. Cha
 a list of meters. Each column is a focusable button with an `aria-label` and a hover/focus tooltip, and a
 "Show as table" view lists the same numbers. If the dashboard grows (multi-series, zoom, time axes),
 switching to a library would make sense then.
+
+## ADR-010: GitHub OAuth by hand, without Passport
+The Authorization Code flow is three HTTP calls plus a CSRF check, so it's written out in
+`modules/auth/oauth/` instead of hidden behind a strategy library. The `state` lives in a signed,
+httpOnly, 10-minute cookie with `SameSite=Lax`. Strict wouldn't work, because the browser arrives at the
+callback from github.com. After GitHub, the session is the same as a password login: the callback sets the
+usual rotating refresh cookie and redirects to the SPA, which restores the session with `/auth/refresh`.
+GitHub never sees our tokens, and the SPA never sees GitHub's. Accounts are matched by GitHub's numeric
+id. A new GitHub identity is linked to an existing user only if GitHub reports the same email as
+*verified*; otherwise anyone could claim an account by adding its email to their GitHub profile.

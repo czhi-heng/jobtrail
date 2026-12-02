@@ -27,7 +27,7 @@ export function createApp(): Express {
   app.use(cors({ origin: env.corsOrigins, credentials: true }));
   app.use(compression());
   app.use(express.json({ limit: '200kb' }));
-  app.use(cookieParser());
+  app.use(cookieParser(env.cookieSecret));
   app.use(pinoHttp({ logger, autoLogging: !env.isTest }));
 
   app.get('/api/health', async (_req, res) => {

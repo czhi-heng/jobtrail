@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -17,6 +18,11 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   // Defaults to true in production. Set false only when serving over plain http (e.g. local Docker).
   COOKIE_SECURE: z.stringbool().optional(),
+  // Public URL of the SPA, where OAuth callbacks send the browser. Defaults to the first CORS origin.
+  APP_URL: z.url().optional(),
+  // GitHub sign-in is enabled only when both are set (create an OAuth App at github.com/settings/developers).
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -26,9 +32,18 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+const corsOrigins = parsed.data.CORS_ORIGINS.split(',').map((o) => o.trim());
+
 export const env = {
   ...parsed.data,
-  corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((o) => o.trim()),
+  corsOrigins,
+  appUrl: (parsed.data.APP_URL ?? corsOrigins[0]).replace(/\/$/, ''),
+  // Key for signed cookies (OAuth state), derived so it never equals the JWT key itself.
+  cookieSecret: crypto
+    .createHmac('sha256', parsed.data.JWT_ACCESS_SECRET)
+    .update('cookie-signing')
+    .digest('hex'),
+  githubEnabled: Boolean(parsed.data.GITHUB_CLIENT_ID && parsed.data.GITHUB_CLIENT_SECRET),
   isProd: parsed.data.NODE_ENV === 'production',
   cookieSecure: parsed.data.COOKIE_SECURE ?? parsed.data.NODE_ENV === 'production',
   isTest: parsed.data.NODE_ENV === 'test',

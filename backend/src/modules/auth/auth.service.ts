@@ -86,6 +86,13 @@ export const authService = {
     return buildAuthResult(user);
   },
 
+  /** Start a session for an already-authenticated user (used by OAuth sign-in). */
+  async sessionFor(userId: number): Promise<AuthResult> {
+    const user = await authRepository.findUserById(userId);
+    if (!user) throw AppError.unauthorized();
+    return buildAuthResult(user);
+  },
+
   async logout(refreshToken: string | undefined): Promise<void> {
     if (refreshToken) await authRepository.revokeRefreshToken(hashToken(refreshToken));
   },

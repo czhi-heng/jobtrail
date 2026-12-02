@@ -19,7 +19,7 @@ export const authRepository = {
     return rows[0];
   },
 
-  async createUser(data: { email: string; name: string; passwordHash: string }): Promise<number> {
+  async createUser(data: { email: string; name: string; passwordHash: string | null }): Promise<number> {
     const result = await execute(
       'INSERT INTO users (email, name, password_hash) VALUES (:email, :name, :passwordHash)',
       data,

@@ -40,6 +40,10 @@ services:
       REFRESH_TOKEN_TTL_DAYS: 7
       # Cookies are Secure in production; set to "development" if you test over plain http.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Public URL of the app (OAuth redirects). GitHub sign-in turns on when both GitHub values are set.
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
 
   web:
     build: ./frontend

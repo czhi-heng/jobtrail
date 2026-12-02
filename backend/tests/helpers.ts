@@ -10,6 +10,7 @@ export async function resetDb() {
   await migrate({ log: false });
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');
   for (const table of [
+    'oauth_accounts',
     'prep_items',
     'interview_rounds',
     'application_skills',

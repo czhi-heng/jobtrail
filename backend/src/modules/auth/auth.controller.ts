@@ -13,6 +13,11 @@ const cookieOptions = (): CookieOptions => ({
   maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
 });
 
+/** Set the refresh cookie on its own, for flows that redirect instead of returning JSON (OAuth). */
+export function setRefreshCookie(res: Response, refreshToken: string) {
+  res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions());
+}
+
 /** Access token goes in the body (kept in memory by the SPA); refresh token goes in an httpOnly cookie. */
 function sendAuth(res: Response, result: AuthResult, status = 200) {
   res.cookie(REFRESH_COOKIE, result.refreshToken, cookieOptions());

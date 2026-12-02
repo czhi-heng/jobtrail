@@ -91,6 +91,55 @@ paths:
                   user: { $ref: '#/components/schemas/User' }
         '401': { $ref: '#/components/responses/Error' }
 
+  /auth/providers:
+    get:
+      tags: [Auth]
+      security: []
+      summary: Which sign-in providers are configured
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      github: { type: boolean }
+  /auth/github:
+    get:
+      tags: [Auth]
+      security: []
+      summary: Start GitHub sign-in (browser navigation, not XHR)
+      description: |
+        Redirects to GitHub's authorize page with a random `state`, which is also stored in a
+        short-lived signed httpOnly cookie (`jt_oauth_state`, SameSite=Lax). 404 when GitHub isn't configured.
+      responses:
+        '302': { description: Redirect to github.com }
+        '404': { $ref: '#/components/responses/Error' }
+  /auth/github/callback:
+    get:
+      tags: [Auth]
+      security: []
+      summary: GitHub redirects here after the user approves
+      description: |
+        Checks `state` against the cookie, exchanges `code` for a GitHub token server-to-server, reads the
+        profile and primary verified email, then links or creates the user. On success it sets the
+        `jt_refresh` cookie and redirects to `{APP_URL}/dashboard`; on failure to
+        `{APP_URL}/login?oauthError=github_denied|github_state|github_no_email|github_conflict|github_failed`.
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - {
+            name: error,
+            in: query,
+            schema: { type: string },
+            description: Set by GitHub when the user cancels,
+          }
+      responses:
+        '302': { description: Redirect back to the SPA }
   /applications:
     get:
       tags: [Applications]
