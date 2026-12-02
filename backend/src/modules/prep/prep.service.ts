@@ -4,6 +4,7 @@ import { applicationsRepository } from '../applications/applications.repository'
 import { skillsService } from '../skills/skills.service';
 import { PREP_COLUMN_MAP, prepRepository, type PrepItemRow } from './prep.repository';
 import type { CreatePrepItemInput, UpdatePrepItemInput } from './prep.schemas';
+import { toIsoUtc } from '../../utils/dates';
 
 export const toPrepItemDto = (r: PrepItemRow) => ({
   id: r.id,
@@ -13,7 +14,7 @@ export const toPrepItemDto = (r: PrepItemRow) => ({
   text: r.text,
   done: Boolean(r.done),
   position: r.position,
-  createdAt: r.created_at,
+  createdAt: toIsoUtc(r.created_at),
 });
 
 /** The checklist text generated for a skill the job needs. */

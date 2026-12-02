@@ -2,9 +2,9 @@ import { AppError } from '../../utils/AppError';
 import { applicationsRepository } from '../applications/applications.repository';
 import { ROUND_COLUMN_MAP, roundsRepository, type RoundRow } from './rounds.repository';
 import { ROUND_LABELS, type CreateRoundInput, type UpdateRoundInput } from './rounds.schemas';
+import { toIsoUtc } from '../../utils/dates';
 
 /** MariaDB DATETIME (UTC, "YYYY-MM-DD HH:MM:SS") → ISO 8601 string the browser can parse. */
-export const toIsoUtc = (value: string | null) => (value ? `${value.replace(' ', 'T')}Z` : null);
 
 export const toRoundDto = (r: RoundRow) => ({
   id: r.id,
@@ -15,8 +15,8 @@ export const toRoundDto = (r: RoundRow) => ({
   durationMin: r.duration_min,
   outcome: r.outcome,
   notes: r.notes,
-  createdAt: r.created_at,
-  updatedAt: r.updated_at,
+  createdAt: toIsoUtc(r.created_at),
+  updatedAt: toIsoUtc(r.updated_at),
 });
 
 const toColumns = (input: Partial<CreateRoundInput>) => {

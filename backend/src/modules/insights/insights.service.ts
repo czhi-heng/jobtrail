@@ -1,5 +1,5 @@
 import { APPLICATION_STATUSES, type ApplicationStatus } from '../applications/applications.schemas';
-import { toIsoUtc } from '../rounds/rounds.service';
+import { toIsoUtc } from '../../utils/dates';
 import { insightsRepository } from './insights.repository';
 
 export const PIPELINE_WEEKS = 12;

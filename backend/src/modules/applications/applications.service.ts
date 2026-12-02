@@ -10,6 +10,7 @@ import type {
   MoveApplicationInput,
   UpdateApplicationInput,
 } from './applications.schemas';
+import { toIsoUtc } from '../../utils/dates';
 
 /** DB row (snake_case) → API shape (camelCase). */
 export const toApplicationDto = (r: ApplicationRow) => ({
@@ -26,8 +27,8 @@ export const toApplicationDto = (r: ApplicationRow) => ({
   notes: r.notes ?? undefined,
   appliedAt: r.applied_at,
   skillCount: r.skill_count !== undefined ? Number(r.skill_count) : undefined,
-  createdAt: r.created_at,
-  updatedAt: r.updated_at,
+  createdAt: toIsoUtc(r.created_at),
+  updatedAt: toIsoUtc(r.updated_at),
 });
 
 const toColumns = (input: Partial<CreateApplicationInput>) => {

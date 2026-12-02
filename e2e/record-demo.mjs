@@ -10,6 +10,25 @@ import { chromium } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:4200';
 const OUT = process.argv[2] ?? 'demo-video';
+/** A realistic posting for the fictional company used in the demo. */
+const ACME_JD = `About Acme Robotics
+Acme Robotics builds fleet-management software for warehouse robots used by logistics companies across Asia.
+
+Full Stack Engineer
+
+What you'll do
+- Build features end to end: REST APIs in Node.js and Express.js, and a web app in Angular with TypeScript
+- Store and query data in MariaDB, and write SQL that stays fast as fleets grow
+- Ship through CI/CD and run services in Docker on AWS
+- Write unit tests and review your teammates' code
+
+What we're looking for
+- 1-3 years building web applications with JavaScript or TypeScript
+- Experience with a relational database
+- A habit of writing clear, tested code
+
+Nice to have: Kubernetes, Redis, experience with real-time dashboards.`;
+
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
@@ -73,7 +92,7 @@ await page.mouse.up();
 await saved;
 await pause(1600);
 
-// 3. Add an application: skills are detected live while the job description is typed
+// 3. Add an application: paste a real-looking job posting, the skills it asks for appear straight away
 await click(page.getByRole('link', { name: '+ Add' }), 600);
 await click(page.getByLabel('Company *'), 100);
 await page.getByLabel('Company *').pressSequentially('Acme Robotics', { delay: 45 });
@@ -82,15 +101,11 @@ await page.getByLabel('Role *').pressSequentially('Full Stack Engineer', { delay
 // Bring the description box to the middle so the detected-skill chips below it stay in view.
 await page.getByLabel('Job description').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'smooth' }));
 await pause(600);
-await click(page.getByLabel('Job description'), 100);
-await page
-  .getByLabel('Job description')
-  .pressSequentially(
-    'You will build REST APIs with Node.js and Express, a web app in Angular and TypeScript, ' +
-      'and store data in MariaDB. You will deploy with Docker and CI/CD on AWS.',
-    { delay: 22 },
-  );
-await pause(1800);
+await click(page.getByLabel('Job description'), 300);
+await page.getByLabel('Job description').fill(ACME_JD); // a paste, as people do with real postings
+await page.getByText(/Detected \d+ skills/).waitFor();
+await page.getByLabel('Job description').evaluate((el) => el.scrollTo({ top: el.scrollHeight / 2, behavior: 'smooth' }));
+await pause(2800);
 await click(page.getByRole('button', { name: 'Save' }), 400);
 await page.getByRole('heading', { name: 'Acme Robotics' }).waitFor();
 await pause(1800);

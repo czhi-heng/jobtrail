@@ -33,6 +33,16 @@ describe('Applications API', () => {
     expect(names).toEqual(['angular', 'express', 'jwt', 'mariadb', 'nodejs']);
   });
 
+  it('sends timestamps as UTC ISO strings so browsers show the right local time', async () => {
+    const res = await create(alice, { company: 'Clockwork', roleTitle: 'Dev' });
+    const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+    expect(res.body.data.createdAt).toMatch(iso);
+    expect(res.body.data.updatedAt).toMatch(iso);
+    // Within a minute of now: proves the value really is UTC, not local time with a Z stuck on.
+    expect(Math.abs(Date.parse(res.body.data.createdAt) - Date.now())).toBeLessThan(60_000);
+    await alice.del(`/api/v1/applications/${res.body.data.id}`);
+  });
+
   it('validates the body', async () => {
     const res = await create(alice, {
       company: '',

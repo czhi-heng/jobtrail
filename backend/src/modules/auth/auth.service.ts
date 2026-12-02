@@ -6,6 +6,7 @@ import { AppError } from '../../utils/AppError';
 import type { AccessTokenPayload } from '../../middleware/auth';
 import { authRepository, type UserRow } from './auth.repository';
 import type { LoginInput, RegisterInput } from './auth.schemas';
+import { toIsoUtc } from '../../utils/dates';
 
 const BCRYPT_ROUNDS = env.isTest ? 4 : 12;
 
@@ -26,7 +27,7 @@ export const toPublicUser = (u: UserRow): PublicUser => ({
   id: u.id,
   email: u.email,
   name: u.name,
-  createdAt: u.created_at,
+  createdAt: toIsoUtc(u.created_at),
 });
 
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
