@@ -1,5 +1,6 @@
 import { query } from '../../db/pool';
 import type { ApplicationStatus } from '../applications/applications.schemas';
+import type { RoundOutcome, RoundType } from '../rounds/rounds.schemas';
 
 export interface WeekRow {
   week_start: string;
@@ -14,6 +15,19 @@ export interface FunnelRow {
   interview: number;
   offer: number;
   responded: number;
+}
+
+export interface UpcomingRow {
+  id: number;
+  application_id: number;
+  company: string;
+  role_title: string;
+  status: ApplicationStatus;
+  round_type: RoundType;
+  title: string;
+  scheduled_at: string;
+  duration_min: number | null;
+  outcome: RoundOutcome;
 }
 
 // Round types that mean "I talked to the company" (used for the interview stage of the funnel).
@@ -106,5 +120,20 @@ export const insightsRepository = {
     return rows[0]
       ? { median: Number(rows[0].median), sample: Number(rows[0].sample) }
       : { median: null, sample: 0 };
+  },
+
+  /** Rounds coming up in the next `days` days, with the company and role they belong to. */
+  upcoming(userId: number, days: number): Promise<UpcomingRow[]> {
+    return query<UpcomingRow>(
+      `SELECT r.id, r.application_id, a.company, a.role_title, a.status,
+              r.round_type, r.title, r.scheduled_at, r.duration_min, r.outcome
+       FROM interview_rounds r
+       JOIN applications a ON a.id = r.application_id AND a.user_id = :userId
+       WHERE r.scheduled_at >= UTC_TIMESTAMP()
+         AND r.scheduled_at <  UTC_TIMESTAMP() + INTERVAL :days DAY
+         AND r.outcome <> 'cancelled'
+       ORDER BY r.scheduled_at, r.id`,
+      { userId, days },
+    );
   },
 };

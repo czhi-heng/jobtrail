@@ -1,4 +1,5 @@
 import { APPLICATION_STATUSES, type ApplicationStatus } from '../applications/applications.schemas';
+import { toIsoUtc } from '../rounds/rounds.service';
 import { insightsRepository } from './insights.repository';
 
 export const PIPELINE_WEEKS = 12;
@@ -41,5 +42,21 @@ export const insightsService = {
       medianDaysToFirstRound: firstRound.median,
       firstRoundSample: firstRound.sample,
     };
+  },
+
+  async upcoming(userId: number, days: number) {
+    const rows = await insightsRepository.upcoming(userId, days);
+    return rows.map((r) => ({
+      id: r.id,
+      applicationId: r.application_id,
+      company: r.company,
+      roleTitle: r.role_title,
+      applicationStatus: r.status,
+      roundType: r.round_type,
+      title: r.title,
+      scheduledAt: toIsoUtc(r.scheduled_at),
+      durationMin: r.duration_min,
+      outcome: r.outcome,
+    }));
   },
 };

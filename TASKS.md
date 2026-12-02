@@ -57,7 +57,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
       counts per status; applications per ISO week (last 12 weeks, `YEARWEEK`); funnel conversion
       (applied → assessment → interview → offer); response rate (% of applied that moved past `applied`);
       median days from applied → first round. Add any indexes needed and explain them in `docs/database.md`.
-- [ ] **4.2 Upcoming API** `GET /insights/upcoming?days=7` — rounds scheduled in the window, joined with company/role.
+- [x] **4.2 Upcoming API** `GET /insights/upcoming?days=7` — rounds scheduled in the window, joined with company/role.
 - [ ] **4.3 Dashboard page** `/dashboard` (make it the default route): KPI tiles, weekly bar chart,
       funnel, upcoming list. Use a light chart lib (e.g. `ng2-charts`/Chart.js) or pure CSS bars. Lazy-loaded.
 

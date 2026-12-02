@@ -404,6 +404,23 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Pipeline' }
 
+  /insights/upcoming:
+    get:
+      tags: [Insights]
+      summary: Rounds scheduled in the next few days, with company and role
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 90, default: 7 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/UpcomingRound' } }
+        '400': { $ref: '#/components/responses/Error' }
+
   /skills:
     get:
       tags: [Skills]
@@ -712,3 +729,16 @@ components:
           description: '% of applied that moved past applied (rejections count as a response)'
         medianDaysToFirstRound: { type: [number, 'null'] }
         firstRoundSample: { type: integer, description: Applications the median is based on }
+    UpcomingRound:
+      type: object
+      properties:
+        id: { type: integer }
+        applicationId: { type: integer }
+        company: { type: string }
+        roleTitle: { type: string }
+        applicationStatus: { $ref: '#/components/schemas/Status' }
+        roundType: { $ref: '#/components/schemas/RoundType' }
+        title: { type: string }
+        scheduledAt: { type: string, format: date-time }
+        durationMin: { type: [integer, 'null'] }
+        outcome: { $ref: '#/components/schemas/RoundOutcome' }
