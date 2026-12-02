@@ -1,0 +1,85 @@
+# Architecture
+
+## Overview
+
+```mermaid
+flowchart LR
+  subgraph Client
+    SPA[Angular 22 SPA<br/>signals · lazy routes · interceptor]
+  end
+  subgraph Server["EC2 (Ubuntu) — Docker Compose"]
+    NG[Nginx<br/>HTTPS · gzip · cache headers<br/>SPA fallback · /api proxy]
+    API[Express 5 API<br/>Node.js 22 · TypeScript]
+    DB[(MariaDB 11)]
+  end
+  SPA -->|HTTPS| NG
+  NG -->|/api/*| API
+  API -->|mysql2 pool| DB
+```
+
+The SPA and the API are served from the **same origin** (Nginx proxies `/api`). That keeps the
+refresh-token cookie `SameSite=Strict` and avoids CORS in production.
+
+## Backend layers
+
+```
+request → helmet/cors/compression/json → route
+        → validate(zod)          rejects bad input with 400 + field errors
+        → requireAuth            verifies JWT, sets res.locals.userId
+        → service                business rules, transactions, snake_case → camelCase DTOs
+        → repository             parameterised SQL only
+        → errorHandler           AppError → { error: { code, message, details } }, else 500 (logged)
+```
+
+Each feature lives in `src/modules/<feature>/` with `*.routes.ts`, `*.service.ts`, `*.repository.ts`,
+`*.schemas.ts`. `createApp()` is separate from `server.ts` so tests can mount the app without opening a port.
+
+## Auth flow
+
+```mermaid
+sequenceDiagram
+  participant SPA
+  participant API
+  participant DB
+  SPA->>API: POST /auth/login {email, password}
+  API->>DB: SELECT user; bcrypt.compare
+  API->>DB: INSERT refresh_tokens (sha256 hash)
+  API-->>SPA: 200 {user, accessToken} + Set-Cookie jt_refresh (httpOnly, path=/api/v1/auth)
+  Note over SPA: access token kept in memory only
+  SPA->>API: GET /applications (Authorization: Bearer …)
+  API-->>SPA: 401 (token expired after 15 min)
+  SPA->>API: POST /auth/refresh (cookie sent automatically)
+  API->>DB: find active token → revoke it → insert new one (rotation)
+  API-->>SPA: 200 {accessToken} + new cookie
+  SPA->>API: retry GET /applications
+```
+
+- **Why not localStorage?** Anything in localStorage is readable by injected scripts (XSS). The access
+  token lives in memory; the long-lived refresh token is httpOnly so JavaScript can't read it.
+- **Rotation:** each refresh revokes the old token, so a stolen refresh token works at most once.
+- **Session restore:** on startup `provideAppInitializer` calls `/auth/refresh`; if the cookie is valid the
+  user lands straight on their board.
+- Concurrent 401s share a single in-flight refresh (`shareReplay`) in `AuthService.refresh()`.
+
+## Skill Radar pipeline
+
+```mermaid
+flowchart LR
+  JD[Job description text] --> EX[extractSkills<br/>pure function]
+  EX -->|slug, mentions| AS[(application_skills)]
+  US[(user_skills<br/>ratings 1–5)] --> Q
+  AS --> Q[Insights SQL<br/>JOIN + GROUP BY]
+  Q --> GS["gapScore = demand% × (1 − rating/5)"]
+  GS --> UI[Focus next + table]
+```
+
+The extractor runs on create/update (inside the same transaction) and for the live preview endpoint.
+Being a pure function with no I/O makes it trivially unit-testable.
+
+## Frontend
+
+- `core/` — models, `AuthService` (signals), functional interceptor and guards, typed API services.
+- `features/` — one lazy-loaded standalone component per page (initial bundle ≈ 85 kB gzipped).
+- `shared/` — `RatingInput` (signal inputs/outputs) and status/colour metadata.
+- State is plain signals in each page; there is no global store because pages don't share mutable state.
+  Quick actions (drag-and-drop, ratings) are optimistic with rollback on error.

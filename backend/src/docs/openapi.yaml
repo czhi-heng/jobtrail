@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: JobTrail API
+  version: 0.1.0
+  description: |
+    REST API for JobTrail, a personal job-application tracker with a JD Skill Radar.
+
+    **Auth flow:** `POST /auth/login` returns a short-lived `accessToken` in the body and sets an
+    httpOnly `jt_refresh` cookie. Send `Authorization: Bearer <accessToken>` on protected routes.
+    When it expires, call `POST /auth/refresh` (cookie is sent automatically) to rotate both tokens.
+
+    **Errors** always look like `{ "error": { "code": "NOT_FOUND", "message": "...", "details": {} } }`.
+servers:
+  - url: /api/v1
+tags:
+  - name: Auth
+  - name: Applications
+  - name: Skills
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, password]
+              properties:
+                email: { type: string, format: email }
+                name: { type: string, maxLength: 100 }
+                password: { type: string, minLength: 8, maxLength: 72 }
+      responses:
+        '201': { $ref: '#/components/responses/AuthOk' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Log in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: demo@jobtrail.dev }
+                password: { type: string, example: demo1234 }
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Rotate tokens using the httpOnly refresh cookie
+      responses:
+        '200': { $ref: '#/components/responses/AuthOk' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Revoke the refresh token and clear the cookie
+      responses:
+        '204': { description: Logged out }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /applications:
+    get:
+      tags: [Applications]
+      summary: List my applications (paginated, filterable)
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
+        - { name: q, in: query, description: Search company or role, schema: { type: string } }
+        - {
+            name: sort,
+            in: query,
+            schema: { type: string, enum: [position, updated, created, company], default: position },
+          }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Application' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+    post:
+      tags: [Applications]
+      summary: Create an application (skills are extracted from jdText automatically)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/ApplicationDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+  /applications/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Applications]
+      summary: Get one application with its skill gap
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/ApplicationDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [Applications]
+      summary: Partially update an application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/ApplicationDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Applications]
+      summary: Delete an application
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
+  /applications/{id}/move:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    patch:
+      tags: [Applications]
+      summary: Move a card on the board (drag and drop)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, position]
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+                position: { type: integer, minimum: 0, description: 0-based index in the target column }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Application' }
+  /applications/{id}/skill-gap:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Skills]
+      summary: Skills this job needs vs. my ratings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SkillGap' }
+
+  /skills:
+    get:
+      tags: [Skills]
+      summary: Skill dictionary
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Skill' } }
+  /skills/extract:
+    post:
+      tags: [Skills]
+      summary: Preview which skills a job description mentions (nothing is saved)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  { type: string, example: 'Node.js, Express.js and Angular with MariaDB. JWT, CI/CD, AWS.' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        slug: { type: string }
+                        name: { type: string }
+                        category: { type: string }
+                        mentions: { type: integer }
+  /me/skills:
+    get:
+      tags: [Skills]
+      summary: My skill ratings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/RatedSkill' } }
+    put:
+      tags: [Skills]
+      summary: Bulk set my ratings (rating null removes a skill)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ratings]
+              properties:
+                ratings:
+                  type: array
+                  items:
+                    type: object
+                    required: [skillId, rating]
+                    properties:
+                      skillId: { type: integer }
+                      rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/RatedSkill' } }
+  /insights/skills:
+    get:
+      tags: [Skills]
+      summary: Skill Radar — demand across my applications vs. my confidence
+      parameters:
+        - { name: includeRejected, in: query, schema: { type: boolean, default: false } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalApplications: { type: integer }
+                  focusNext: { type: array, items: { $ref: '#/components/schemas/SkillInsight' } }
+                  skills: { type: array, items: { $ref: '#/components/schemas/SkillInsight' } }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    AuthOk:
+      description: Authenticated. Also sets the httpOnly `jt_refresh` cookie.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              user: { $ref: '#/components/schemas/User' }
+              accessToken: { type: string }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  details: {}
+  schemas:
+    Status:
+      type: string
+      enum: [wishlist, applied, assessment, interview, offer, rejected]
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        createdAt: { type: string }
+    PageMeta:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+    ApplicationInput:
+      type: object
+      properties:
+        company: { type: string, maxLength: 150 }
+        roleTitle: { type: string, maxLength: 150 }
+        status: { $ref: '#/components/schemas/Status' }
+        jobUrl: { type: [string, 'null'], format: uri }
+        location: { type: [string, 'null'] }
+        salaryMin: { type: [integer, 'null'] }
+        salaryMax: { type: [integer, 'null'] }
+        jdText: { type: [string, 'null'], description: Paste the job description here }
+        notes: { type: [string, 'null'] }
+        appliedAt: { type: [string, 'null'], format: date }
+      required: [company, roleTitle]
+    Application:
+      type: object
+      properties:
+        id: { type: integer }
+        company: { type: string }
+        roleTitle: { type: string }
+        status: { $ref: '#/components/schemas/Status' }
+        position: { type: integer }
+        jobUrl: { type: [string, 'null'] }
+        location: { type: [string, 'null'] }
+        salaryMin: { type: [integer, 'null'] }
+        salaryMax: { type: [integer, 'null'] }
+        appliedAt: { type: [string, 'null'] }
+        skillCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    ApplicationDetail:
+      allOf:
+        - $ref: '#/components/schemas/Application'
+        - type: object
+          properties:
+            jdText: { type: string }
+            notes: { type: string }
+            skillGap: { $ref: '#/components/schemas/SkillGap' }
+    Skill:
+      type: object
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        category:
+          { type: string, enum: [language, frontend, backend, database, devops, cloud, testing, practice] }
+    RatedSkill:
+      allOf:
+        - $ref: '#/components/schemas/Skill'
+        - type: object
+          properties:
+            rating: { type: integer, minimum: 1, maximum: 5 }
+    SkillGap:
+      type: object
+      properties:
+        matchPct: { type: [integer, 'null'], description: '% of required skills rated 4 or 5' }
+        ratedCount: { type: integer }
+        skills:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Skill'
+              - type: object
+                properties:
+                  mentions: { type: integer }
+                  rating: { type: [integer, 'null'] }
+                  status: { type: string, enum: [strong, ok, gap, unrated] }
+    SkillInsight:
+      allOf:
+        - $ref: '#/components/schemas/Skill'
+        - type: object
+          properties:
+            demand: { type: integer, description: Number of my applications mentioning this skill }
+            demandPct: { type: integer }
+            rating: { type: [integer, 'null'] }
+            gapScore: { type: integer, description: '0-100; high demand × low confidence' }

@@ -1,0 +1,53 @@
+# Full stack:      docker compose up -d --build        → http://localhost:8080
+# DB only for dev: docker compose up -d db             (then run backend/frontend with npm)
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: ${DB_NAME:-jobtrail}
+      MARIADB_USER: ${DB_USER:-jobtrail}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-jobtrail}
+    ports:
+      - '3306:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-jobtrail}
+      DB_PASSWORD: ${DB_PASSWORD:-jobtrail}
+      DB_NAME: ${DB_NAME:-jobtrail}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-docker-secret-change-me-in-production-123}
+      JWT_ACCESS_TTL: 15m
+      REFRESH_TOKEN_TTL_DAYS: 7
+      # Cookies are Secure in production; set to "development" if you test over plain http.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${WEB_PORT:-8080}:80'
+
+volumes:
+  db_data:
