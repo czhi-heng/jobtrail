@@ -38,7 +38,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
       (incl. other-user isolation).
 - [x] **2.3 UI.** Timeline section on the application detail page: list rounds by date, add/edit inline
       form, outcome badge. Mobile friendly.
-- [ ] **2.4 Auto-stage suggestion.** When a round is added to an `applied` application, offer a one-click
+- [x] **2.4 Auto-stage suggestion.** When a round is added to an `applied` application, offer a one-click
       "Move to Interview/Assessment" (based on round_type). Small but thoughtful UX.
 
 ## Phase 3 — Prep checklist (turn gaps into action)

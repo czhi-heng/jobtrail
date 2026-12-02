@@ -12,9 +12,10 @@ import { Router, RouterLink } from '@angular/router';
 import { ApplicationsApi } from '../../core/api/applications.api';
 import { errorMessage } from '../../core/api/error-message';
 import { SkillsApi } from '../../core/api/skills.api';
-import { ApplicationDetail as Detail } from '../../core/models';
+import { ApplicationStatus, ApplicationDetail as Detail, Round } from '../../core/models';
 import { RatingInput } from '../../shared/rating-input';
 import { InterviewTimeline } from './interview-timeline';
+import { suggestedStage } from '../../shared/rounds';
 import { GAP_META, STATUS_META } from '../../shared/status';
 
 @Component({
@@ -102,7 +103,25 @@ import { GAP_META, STATUS_META } from '../../shared/status';
             }
           </section>
 
-          <app-interview-timeline [applicationId]="a.id" />
+          @if (suggestion(); as next) {
+            <div
+              class="flex flex-wrap items-center gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm"
+              role="status"
+            >
+              <span class="flex-1 text-brand-700">
+                A round is on the calendar — move this application to
+                <strong>{{ statusMeta[next].label }}</strong>?
+              </span>
+              <button type="button" class="btn-primary py-1.5" (click)="moveTo(next)">
+                Move to {{ statusMeta[next].label }}
+              </button>
+              <button type="button" class="btn-ghost py-1.5" (click)="suggestion.set(null)">
+                Not now
+              </button>
+            </div>
+          }
+
+          <app-interview-timeline [applicationId]="a.id" (roundAdded)="onRoundAdded($event)" />
         </div>
 
         <aside class="space-y-6">
@@ -173,6 +192,8 @@ export class ApplicationDetail implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly confirmDelete = signal(false);
   protected readonly deleting = signal(false);
+  /** Stage to offer after a round is added (2.4); null hides the banner. */
+  protected readonly suggestion = signal<ApplicationStatus | null>(null);
   protected readonly unrated = computed(
     () => this.app()?.skillGap.skills.filter((s) => s.rating === null).length ?? 0,
   );
@@ -191,6 +212,19 @@ export class ApplicationDetail implements OnInit {
         this.api
           .skillGap(this.id())
           .subscribe((skillGap) => this.app.update((a) => (a ? { ...a, skillGap } : a))),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  protected onRoundAdded(round: Round): void {
+    const current = this.app()?.status;
+    this.suggestion.set(current ? suggestedStage(round.roundType, current) : null);
+  }
+
+  protected moveTo(status: ApplicationStatus): void {
+    this.suggestion.set(null);
+    this.api.update(this.id(), { status }).subscribe({
+      next: (a) => this.app.set(a),
       error: (err) => this.error.set(errorMessage(err)),
     });
   }

@@ -1,4 +1,4 @@
-import { RoundOutcome, RoundType } from '../core/models';
+import { ApplicationStatus, RoundOutcome, RoundType, STATUSES } from '../core/models';
 
 export const ROUND_TYPE_LABELS: Record<RoundType, string> = {
   recruiter_call: 'Recruiter call',
@@ -32,4 +32,18 @@ export function toLocalInput(iso: string | null): string {
 /** `<input type="datetime-local">` value (local time) → ISO timestamp in UTC for the API. */
 export function fromLocalInput(value: string): string | null {
   return value ? new Date(value).toISOString() : null;
+}
+
+/**
+ * After a round is added, which stage should the application probably be in?
+ * An online assessment means "Assessment"; any conversation with the company means "Interview".
+ * Only ever suggests moving forward, and never touches offers or rejections.
+ */
+export function suggestedStage(
+  roundType: RoundType,
+  current: ApplicationStatus,
+): ApplicationStatus | null {
+  if (current === 'offer' || current === 'rejected' || roundType === 'other') return null;
+  const target: ApplicationStatus = roundType === 'online_assessment' ? 'assessment' : 'interview';
+  return STATUSES.indexOf(target) > STATUSES.indexOf(current) ? target : null;
 }
