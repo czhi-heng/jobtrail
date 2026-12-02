@@ -10,7 +10,7 @@ services:
       MARIADB_USER: ${DB_USER:-jobtrail}
       MARIADB_PASSWORD: ${DB_PASSWORD:-jobtrail}
     ports:
-      - '3306:3306'
+      - '${DB_HOST_PORT:-3306}:3306'
     volumes:
       - db_data:/var/lib/mysql
       - ./backend/db-init:/docker-entrypoint-initdb.d:ro

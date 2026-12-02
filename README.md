@@ -89,6 +89,9 @@ npm install
 npm start                                     # http://localhost:4200
 ```
 
+Port 3306 already taken by a local MySQL? Put `DB_HOST_PORT=3307` in a root `.env` file and set
+`DB_PORT=3307` in `backend/.env` (for tests: `DB_PORT=3307 npm test`).
+
 Or run the whole stack in containers: `docker compose up -d --build` → http://localhost:8080
 (then `docker compose exec api node dist/db/seed.js` for the demo account).
 
