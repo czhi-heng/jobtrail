@@ -91,19 +91,35 @@ Now every push to `main` runs CI → builds images → SSHes in → `git pull` �
 
 ## 6. Operations
 
+The scripts in [`ops/`](../ops) wrap the routine jobs. Install the schedule with `crontab -e`:
+
+```cron
+# Nightly demo reset: visitors can edit the demo account all day
+0 3 * * *  ~/jobtrail/ops/reset-demo.sh >> ~/seed.log 2>&1
+# Daily backup, keeps 7 days locally (set S3_URI=s3://bucket/jobtrail for an off-site copy)
+30 3 * * * ~/jobtrail/ops/backup.sh >> ~/backup.log 2>&1
+```
+
+`backup.sh` dumps with `--single-transaction` (a consistent snapshot without locking the app),
+writes to a `.partial` file first and only keeps it if the dump finished, so a failed night
+never leaves an empty archive that looks like a good backup. Check `~/backup.log` now and then.
+
+### Restore
+
 ```bash
-# Nightly demo reset (crontab -e)
-0 3 * * * cd ~/jobtrail && docker compose exec -T api node dist/db/seed.js >> ~/seed.log 2>&1
+ls -lt ~/backups | head                                   # pick a backup
+ops/restore.sh ~/backups/jobtrail-2026-12-01_0330.sql.gz  # asks before overwriting
+docker compose restart api                                # drop pooled connections
+curl -s https://$APP_DOMAIN/api/health
+```
 
-# Daily backup, keep 7 days
-30 3 * * * cd ~/jobtrail && docker compose exec -T db sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" jobtrail' | gzip > ~/backups/jobtrail-$(date +\%F).sql.gz && find ~/backups -mtime +7 -delete
+Practise a restore once after setting this up: a backup you have never restored is a guess.
 
-# Restore
-gunzip -c ~/backups/jobtrail-2026-12-01.sql.gz | docker compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" jobtrail'
+### Logs / status
 
-# Logs / status
+```bash
 docker compose ps
-docker compose logs -f api
+docker compose logs -f api            # JSON lines; find one request with: | grep '"reqId":"<id>"'
 ```
 
 ## Alternatives
