@@ -17,6 +17,7 @@ tags:
   - name: Applications
   - name: Skills
   - name: Rounds
+  - name: Prep
 security:
   - bearerAuth: []
 
@@ -280,6 +281,114 @@ paths:
         '204': { description: Deleted }
         '404': { $ref: '#/components/responses/Error' }
 
+  /applications/{id}/prep-items:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Prep]
+      summary: The application's prep checklist, in order
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/PrepItem' } }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Prep]
+      summary: Add a checklist item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 255 }
+                roundId: { type: [integer, 'null'], description: Must be a round of the same application }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PrepItem' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /applications/{id}/prep-items/from-gaps:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    post:
+      tags: [Prep]
+      summary: Add one item per skill gap or unrated skill (skips skills that already have one)
+      responses:
+        '201':
+          description: Items created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FromGapsResult' }
+        '200':
+          description: Nothing new to add
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FromGapsResult' }
+        '404': { $ref: '#/components/responses/Error' }
+  /prep-items/{itemId}:
+    parameters:
+      - { $ref: '#/components/parameters/ItemId' }
+    patch:
+      tags: [Prep]
+      summary: Update a checklist item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string, maxLength: 255 }
+                done: { type: boolean }
+                roundId: { type: [integer, 'null'] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PrepItem' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Prep]
+      summary: Delete a checklist item
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
+  /prep-items/{itemId}/toggle:
+    parameters:
+      - { $ref: '#/components/parameters/ItemId' }
+    patch:
+      tags: [Prep]
+      summary: Tick or untick an item (atomic flip)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PrepItem' }
+        '404': { $ref: '#/components/responses/Error' }
+
   /skills:
     get:
       tags: [Skills]
@@ -388,6 +497,7 @@ components:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   parameters:
     Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    ItemId: { name: itemId, in: path, required: true, schema: { type: integer, minimum: 1 } }
   responses:
     AuthOk:
       description: Authenticated. Also sets the httpOnly `jt_refresh` cookie.
@@ -537,3 +647,22 @@ components:
         notes: { type: [string, 'null'] }
         createdAt: { type: string }
         updatedAt: { type: string }
+    PrepItem:
+      type: object
+      properties:
+        id: { type: integer }
+        applicationId: { type: integer }
+        roundId: { type: [integer, 'null'] }
+        skillId: { type: [integer, 'null'], description: Set when generated from a skill gap }
+        text: { type: string }
+        done: { type: boolean }
+        position: { type: integer }
+        createdAt: { type: string }
+    FromGapsResult:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            created: { type: integer }
+            items: { type: array, items: { $ref: '#/components/schemas/PrepItem' } }

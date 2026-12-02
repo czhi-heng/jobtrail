@@ -13,6 +13,7 @@ import { pool } from './db/pool';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { applicationsRouter } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { prepRouter } from './modules/prep/prep.routes';
 import { roundsRouter } from './modules/rounds/rounds.routes';
 import { skillsRouter } from './modules/skills/skills.routes';
 import { logger } from './utils/logger';
@@ -41,6 +42,7 @@ export function createApp(): Express {
   v1.use('/auth', authRouter);
   v1.use('/applications', applicationsRouter);
   v1.use('/', roundsRouter);
+  v1.use('/', prepRouter);
   v1.use('/', skillsRouter);
   app.use('/api/v1', v1);
 

@@ -45,7 +45,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 - [x] **3.1 Migration `004_prep_items.sql`.** `prep_items` (id, application_id, round_id NULL, skill_id NULL,
       text, done BOOLEAN, position, created_at).
-- [ ] **3.2 API.** CRUD + `PATCH /prep-items/:id/toggle`. `POST /applications/:id/prep-items/from-gaps`
+- [x] **3.2 API.** CRUD + `PATCH /prep-items/:id/toggle`. `POST /applications/:id/prep-items/from-gaps`
       creates one item per skill with status `gap`/`unrated` ("Revise Angular signals" style text), skipping
       duplicates. Tests.
 - [ ] **3.3 UI.** Checklist card on the detail page with progress bar, add/remove/toggle,
