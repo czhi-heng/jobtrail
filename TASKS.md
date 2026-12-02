@@ -95,9 +95,9 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 - [x] **8.3** Per-user rate limit on write endpoints; `ETag`/`Cache-Control` on `GET /skills` (static dictionary).
 - [x] **8.4** Dark mode (Tailwind `dark:` + toggle stored in localStorage) and an a11y pass (keyboard drag alternative:
       "Move to…" menu on each card).
-- [ ] **8.5** Write the "What I learned" section of the README in your own words.
+- [ ] **8.5** Write the "What I learned" section of the README.
 
-## Stretch ideas (pick what excites you — great for "suggest improvements" interview questions)
+## Stretch ideas
 
 - [ ] Optional LLM-powered extractor (behind a feature flag) to catch skills the dictionary misses, with the
       dictionary as a fallback — compare precision on 10 real JDs and write it up.

@@ -11,7 +11,18 @@
 
 **Live demo:** _coming soon_ · demo login `demo@jobtrail.dev` / `demo1234` · **API docs:** `/api/docs`
 
-![Board](docs/screenshots/2-board.png)
+> **Reviewing this project?** The [reviewer guide](docs/REVIEWING.md) has a 5-minute tour of the app,
+> the files worth reading first, how it's tested and the trade-offs I made. To try it locally you only
+> need Docker:
+>
+> ```bash
+> git clone https://github.com/czhi-heng/jobtrail.git && cd jobtrail
+> docker compose up -d --build && docker compose exec api node dist/db/seed.js
+> ```
+>
+> Then open http://localhost:8080 and click **Try the demo account**.
+
+![Dashboard](docs/screenshots/7-dashboard.png)
 
 ## Why I built this
 
@@ -31,9 +42,9 @@ I kept re-reading job descriptions to figure that out. So I built a tracker that
 4. **Across all jobs:** a *gap score* = how often a skill is demanded × how unsure you are of it.
    The top three become your "Focus next" list.
 
-| Skill match for one job | Skill Radar across all applications |
+| Skills detected while you paste a JD | Skill Radar across all applications |
 | --- | --- |
-| ![Detail](docs/screenshots/3-detail.png) | ![Radar](docs/screenshots/4-radar.png) |
+| ![Add application](docs/screenshots/5-form.png) | ![Radar](docs/screenshots/4-radar.png) |
 
 The extractor is a deliberately simple, dependency-free dictionary matcher (no paid AI API): it handles
 symbols like `C#` / `.NET` / `CI/CD`, avoids false positives (`Java` ≠ `JavaScript`, "express your ideas" ≠ Express.js),
@@ -52,6 +63,16 @@ and resolves overlaps longest-match-first (`Tailwind CSS` is not double-counted 
 - 📱 Fully responsive (Tailwind CSS), dark mode, accessible labels and focus states
 - 🛡️ Per-user write limits, request ids in every log line and error, cached skill dictionary (ETag)
 - 📖 OpenAPI 3.1 spec + Swagger UI
+
+### More screens
+
+| Board (drag and drop, or the ⋯ menu) | One application: skill match, rounds, prep |
+| --- | --- |
+| ![Board](docs/screenshots/2-board.png) | ![Detail](docs/screenshots/3-detail.png) |
+
+| Dark mode | Mobile |
+| --- | --- |
+| ![Dark mode](docs/screenshots/8-dark.png) | <img src="docs/screenshots/6-mobile.png" alt="Board on a phone" width="260"> |
 
 ## Tech stack
 
@@ -72,7 +93,7 @@ flowchart LR
   A -- mysql2 pool --> D[(MariaDB)]
 ```
 
-More detail: [architecture](docs/architecture.md) · [database & SQL](docs/database.md) ·
+More detail: [reviewer guide](docs/REVIEWING.md) · [architecture](docs/architecture.md) · [database & SQL](docs/database.md) ·
 [deployment](docs/deployment.md) · [design decisions](docs/decisions.md)
 
 ## Run it locally
@@ -141,6 +162,7 @@ CI runs the same journey against `docker compose up` on every push.
 | GET | `/api/v1/insights/pipeline` · `/insights/upcoming` | Dashboard numbers and the rounds coming up |
 | GET | `/api/v1/auth/providers` · `/auth/github` | Which sign-in options are on · GitHub OAuth |
 
+<!--
 ## What I learned
 
 _I'm writing this as I build. Topics so far:_
@@ -149,6 +171,7 @@ _I'm writing this as I build. Topics so far:_
 - **Ordering items in SQL** (dense positions + transactions + `SELECT … FOR UPDATE`) — …
 - **Refresh-token rotation** and why the access token lives in memory, not localStorage — …
 - **Writing a text matcher** that handles symbols and overlapping matches — …
+-->
 
 ## Roadmap
 
