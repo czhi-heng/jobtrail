@@ -20,7 +20,12 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'board' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+        title: 'Dashboard · JobTrail',
+      },
       // Feature pages are lazy-loaded so the initial bundle only contains the shell.
       {
         path: 'board',

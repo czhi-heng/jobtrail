@@ -99,7 +99,7 @@ export class Login {
     this.auth.login(email, password).subscribe({
       next: () =>
         void this.router.navigateByUrl(
-          this.route.snapshot.queryParamMap.get('returnUrl') ?? '/board',
+          this.route.snapshot.queryParamMap.get('returnUrl') ?? '/dashboard',
         ),
       error: (err) => {
         this.error.set(errorMessage(err));

@@ -42,3 +42,10 @@ shared, cross-page mutable state.
 Utility-first for speed and consistency, plus a handful of `@layer components` classes (`.btn-primary`,
 `.card`, `.input`) so templates stay readable. Bootstrap would also fit the JD; Tailwind gives more control
 over a distinctive look with a smaller CSS payload.
+
+## ADR-009: Dashboard charts in plain HTML/CSS, no chart library
+The dashboard has one column chart (12 weekly values) and a four-row funnel. Chart.js would add
+~70 KB to a lazy chunk for that. The columns are flex children with a percentage height, and the funnel is
+a list of meters. Each column is a focusable button with an `aria-label` and a hover/focus tooltip, and a
+"Show as table" view lists the same numbers. If the dashboard grows (multi-series, zoom, time axes),
+switching to a library would make sense then.

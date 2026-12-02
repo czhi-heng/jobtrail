@@ -14,5 +14,5 @@ export const authGuard: CanActivateFn = (_route, state) => {
 /** Keeps signed-in users away from /login and /register. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return !auth.isLoggedIn() || inject(Router).createUrlTree(['/board']);
+  return !auth.isLoggedIn() || inject(Router).createUrlTree(['/dashboard']);
 };

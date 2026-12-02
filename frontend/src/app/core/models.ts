@@ -149,3 +149,29 @@ export interface PrepItem {
   position: number;
   createdAt: string;
 }
+
+export type FunnelStage = 'applied' | 'assessment' | 'interview' | 'offer';
+
+export interface Pipeline {
+  total: number;
+  byStatus: Record<ApplicationStatus, number>;
+  /** Last 12 ISO weeks, oldest first, zero-filled. */
+  weekly: { weekStart: string; yearWeek: number; applications: number }[];
+  funnel: { stage: FunnelStage; count: number; pct: number | null }[];
+  responseRate: number | null;
+  medianDaysToFirstRound: number | null;
+  firstRoundSample: number;
+}
+
+export interface UpcomingRound {
+  id: number;
+  applicationId: number;
+  company: string;
+  roleTitle: string;
+  applicationStatus: ApplicationStatus;
+  roundType: RoundType;
+  title: string;
+  scheduledAt: string;
+  durationMin: number | null;
+  outcome: RoundOutcome;
+}
