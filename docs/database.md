@@ -14,6 +14,9 @@ erDiagram
   skills ||--o{ application_skills : "detected in"
   skills ||--o{ user_skills : "rated as"
   applications ||--o{ interview_rounds : "has rounds"
+  applications ||--o{ prep_items : "prep checklist"
+  interview_rounds |o--o{ prep_items : "for round"
+  skills |o--o{ prep_items : "closes gap"
 
   users {
     int id PK
@@ -62,6 +65,15 @@ erDiagram
     datetime scheduled_at "UTC, nullable"
     enum outcome "pending/passed/failed/cancelled"
   }
+  prep_items {
+    int id PK
+    int application_id FK
+    int round_id FK "nullable, SET NULL"
+    int skill_id FK "nullable, SET NULL"
+    varchar text
+    boolean done
+    int position
+  }
 ```
 
 Migrations live in `backend/src/db/migrations/` and are applied in filename order by
@@ -77,6 +89,8 @@ Migrations live in `backend/src/db/migrations/` and are applied in filename orde
 | `user_skills` PK `(user_id, skill_id)` | Upsert of ratings and the LEFT JOIN in gap/insight queries |
 | `refresh_tokens (token_hash)` unique | O(1) token lookup on refresh |
 | `interview_rounds (application_id, scheduled_at)` | The timeline on the detail page (one application's rounds by date) and joining rounds to applications by date window for the upcoming list |
+| `prep_items (application_id, position)` | The checklist on the detail page, already in display order |
+| `prep_items (application_id, skill_id)` unique | "Add my gaps" uses `INSERT IGNORE`, so clicking it twice can't create duplicates. Hand-written items have `skill_id NULL`, and NULLs don't collide |
 
 ## Interesting queries
 

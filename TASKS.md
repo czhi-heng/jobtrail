@@ -43,7 +43,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 3 — Prep checklist (turn gaps into action)
 
-- [ ] **3.1 Migration `004_prep_items.sql`.** `prep_items` (id, application_id, round_id NULL, skill_id NULL,
+- [x] **3.1 Migration `004_prep_items.sql`.** `prep_items` (id, application_id, round_id NULL, skill_id NULL,
       text, done BOOLEAN, position, created_at).
 - [ ] **3.2 API.** CRUD + `PATCH /prep-items/:id/toggle`. `POST /applications/:id/prep-items/from-gaps`
       creates one item per skill with status `gap`/`unrated` ("Revise Angular signals" style text), skipping
