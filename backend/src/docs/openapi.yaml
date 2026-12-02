@@ -14,6 +14,10 @@ info:
 
     **Request ids:** every response has an `X-Request-Id` header (yours is reused if you send a
     short, plain one). The same id is in the server logs as `reqId` and in error bodies as `requestId`.
+
+    **Rate limits:** writes (POST/PUT/PATCH/DELETE) are limited per signed-in user, 120 a minute by
+    default. Responses carry `RateLimit-Policy` and `RateLimit` headers; over the limit you get
+    `429 RATE_LIMITED` with `Retry-After`. Reads are not limited.
 servers:
   - url: /api/v1
 tags:
@@ -478,9 +482,22 @@ paths:
     get:
       tags: [Skills]
       summary: Skill dictionary
+      description: |
+        Static between deploys, so it is cacheable: `Cache-Control: private, max-age=3600` and a strong
+        `ETag`. Send it back as `If-None-Match` to get `304 Not Modified` without a body.
+      parameters:
+        - in: header
+          name: If-None-Match
+          required: false
+          schema: { type: string }
       responses:
+        '304':
+          description: Not modified, keep using your copy
         '200':
           description: OK
+          headers:
+            ETag: { schema: { type: string } }
+            Cache-Control: { schema: { type: string, example: 'private, max-age=3600' } }
           content:
             application/json:
               schema:

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AppError } from '../../utils/AppError';
 import { extractSkills } from './skill-extractor';
 import { skillsRepository } from './skills.repository';
@@ -13,8 +14,27 @@ export function gapScore(demandPct: number, rating: number | null): number {
   return Math.round(demandPct * (1 - confidence));
 }
 
+type SkillList = Awaited<ReturnType<typeof skillsRepository.listAll>>;
+let dictionary: Promise<{ skills: SkillList; etag: string }> | undefined;
+
 export const skillsService = {
-  listAll: () => skillsRepository.listAll(),
+  /**
+   * The skill dictionary with a strong ETag. It is synced from code on migrate and never changes
+   * while the API runs, so it is read once per process; a failed read is retried next time.
+   */
+  dictionary() {
+    dictionary ??= skillsRepository
+      .listAll()
+      .then((skills) => ({
+        skills,
+        etag: `"${createHash('sha256').update(JSON.stringify(skills)).digest('base64url').slice(0, 22)}"`,
+      }))
+      .catch((err) => {
+        dictionary = undefined;
+        throw err;
+      });
+    return dictionary;
+  },
 
   /** Preview which skills a JD mentions without saving anything. */
   preview: (text: string) => extractSkills(text),

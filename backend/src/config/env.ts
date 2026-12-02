@@ -23,6 +23,8 @@ const envSchema = z.object({
   // GitHub sign-in is enabled only when both are set (create an OAuth App at github.com/settings/developers).
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
+  // Writes (POST/PUT/PATCH/DELETE) allowed per signed-in user per minute.
+  WRITE_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(120),
 });
 
 const parsed = envSchema.safeParse(process.env);

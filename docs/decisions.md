@@ -59,3 +59,14 @@ usual rotating refresh cookie and redirects to the SPA, which restores the sessi
 GitHub never sees our tokens, and the SPA never sees GitHub's. Accounts are matched by GitHub's numeric
 id. A new GitHub identity is linked to an existing user only if GitHub reports the same email as
 *verified*; otherwise anyone could claim an account by adding its email to their GitHub profile.
+
+## ADR-011: Write limits per user, in memory
+Writes are limited per signed-in user (120 a minute by default), not per IP. Several people behind one
+office or campus NAT shouldn't share a budget, and one account shouldn't get more by switching IPs.
+Login and register keep their stricter per-IP limit because there is no user yet. The limiter
+runs inside `requireAuth`, so a new route can't forget it, and reads are never limited. The counters
+are in process memory, which is correct for the single API container this app runs. With several
+instances it would need a shared store (Redis) to keep one budget per user. The public demo account is
+one user, so all visitors share its budget; `WRITE_RATE_LIMIT_PER_MIN` can raise it if that ever bites.
+The skill dictionary is the opposite case: it is the same for everyone and fixed between deploys, so
+it is read once per process and served with a strong `ETag` and `max-age=3600`.

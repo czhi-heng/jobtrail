@@ -128,7 +128,7 @@ async function seed() {
   ])) as unknown as [{ password_hash: string }[]];
   if (!(await bcrypt.compare(DEMO.password, row.password_hash))) throw new Error('Demo password mismatch');
 
-  const skills = await skillsService.listAll();
+  const { skills } = await skillsService.dictionary();
   const ratings = skills
     .filter((s) => myRatings[s.slug])
     .map((s) => ({ skillId: s.id, rating: myRatings[s.slug] }));

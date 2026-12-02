@@ -18,8 +18,11 @@ const insightsQuery = z.object({ includeRejected: z.stringbool().default(false) 
 export const skillsRouter = Router();
 skillsRouter.use(requireAuth);
 
+// Static between deploys: browsers reuse it for an hour, then revalidate with If-None-Match.
+// Express answers 304 itself when the request's ETag matches the one set here.
 skillsRouter.get('/skills', async (_req, res) => {
-  res.json({ data: await skillsService.listAll() });
+  const { skills, etag } = await skillsService.dictionary();
+  res.set({ ETag: etag, 'Cache-Control': 'private, max-age=3600' }).json({ data: skills });
 });
 
 skillsRouter.post('/skills/extract', validate({ body: previewSchema }), (_req, res) => {

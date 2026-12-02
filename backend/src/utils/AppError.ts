@@ -25,4 +25,7 @@ export class AppError extends Error {
   static conflict(message: string) {
     return new AppError(409, 'CONFLICT', message);
   }
+  static tooManyRequests(message = 'Too many requests, try again shortly') {
+    return new AppError(429, 'RATE_LIMITED', message);
+  }
 }
