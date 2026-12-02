@@ -3,6 +3,7 @@
 **Track every job application — and find out exactly which skills are holding you back.**
 
 [![CI](https://github.com/czhi-heng/jobtrail/actions/workflows/ci.yml/badge.svg)](https://github.com/czhi-heng/jobtrail/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/backend_coverage-%E2%89%A580%25_lines-brightgreen)](backend/vitest.config.ts)
 ![Node](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![MariaDB](https://img.shields.io/badge/MariaDB-11-003545?logo=mariadb&logoColor=white)
@@ -100,6 +101,7 @@ Or run the whole stack in containers: `docker compose up -d --build` → http://
 
 ```bash
 cd backend && npm test          # unit + integration (needs the db container)
+cd backend && npm run test:coverage   # same, plus the coverage gate CI enforces (≥ 80% lines)
 cd frontend && npx ng test --watch=false
 ```
 

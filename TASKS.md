@@ -77,7 +77,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
       (validation, edit mode patching), SkillRadar (rating rollback).
 - [x] **6.2 E2E with Playwright** (`/e2e`): login with demo → add application with JD → see detected skills →
       drag card → rate a skill → radar updates. Run in CI against `docker compose up`.
-- [ ] **6.3 Coverage gate**: backend ≥ 80% lines in CI (vitest thresholds); add badge.
+- [x] **6.3 Coverage gate**: backend ≥ 80% lines in CI (vitest thresholds); add badge.
 - [ ] **6.4 Structured request IDs**: add `X-Request-Id` (generate if missing), include in pino logs and error responses.
 
 ## Phase 7 — Deploy it for real (see docs/deployment.md)
