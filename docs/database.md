@@ -8,6 +8,7 @@ MariaDB 11, InnoDB, `utf8mb4`. Accessed with `mysql2/promise` and **hand-written
 ```mermaid
 erDiagram
   users ||--o{ refresh_tokens : has
+  users ||--o{ oauth_accounts : "signs in with"
   users ||--o{ applications : owns
   users ||--o{ user_skills : rates
   applications ||--o{ application_skills : requires
@@ -23,6 +24,12 @@ erDiagram
     varchar email UK
     varchar name
     varchar password_hash "NULL for OAuth-only"
+  }
+  oauth_accounts {
+    int id PK
+    int user_id FK
+    varchar provider "github"
+    varchar provider_user_id "UK with provider"
   }
   refresh_tokens {
     int id PK
@@ -88,6 +95,8 @@ Migrations live in `backend/src/db/migrations/` and are applied in filename orde
 | `application_skills (skill_id)`                      | Insights aggregation joins from the skill side                                                                                                     |
 | `user_skills` PK `(user_id, skill_id)`               | Upsert of ratings and the LEFT JOIN in gap/insight queries                                                                                         |
 | `refresh_tokens (token_hash)` unique                 | O(1) token lookup on refresh                                                                                                                       |
+| `oauth_accounts (provider, provider_user_id)` unique | OAuth callback: find the user for a GitHub id. Also stops one GitHub account from being linked to two users                                        |
+| `oauth_accounts (user_id, provider)` unique          | At most one GitHub link per user                                                                                                                   |
 | `interview_rounds (application_id, scheduled_at)`    | The timeline on the detail page (one application's rounds by date) and joining rounds to applications by date window for the upcoming list         |
 | `applications (user_id, applied_at)`                 | Applications per week on the dashboard: a range scan on `applied_at` for one user                                                                  |
 | `prep_items (application_id, position)`              | The checklist on the detail page, already in display order                                                                                         |

@@ -63,7 +63,7 @@ Each task lists what "done" means. Plan first, then implement with tests, run al
 
 ## Phase 5 — OAuth2 login
 
-- [ ] **5.1 Migration** `oauth_accounts` (user_id, provider, provider_user_id, unique(provider, provider_user_id)).
+- [x] **5.1 Migration** `oauth_accounts` (user_id, provider, provider_user_id, unique(provider, provider_user_id)).
 - [ ] **5.2 GitHub OAuth2 (Authorization Code flow)** without Passport, to show you understand it:
       `/auth/github` → redirect with `state` (stored in a short-lived signed cookie) → `/auth/github/callback`
       exchanges code, fetches profile/email, links or creates user, issues the same JWT + refresh cookie,
